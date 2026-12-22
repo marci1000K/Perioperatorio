@@ -1,0 +1,2442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Registro de Postoperatorio Inmediato (UCPA)</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN SYSTEM & 100% OFFLINE TOKENS (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    :root {
+      --bg-app: #eef3f7;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #e2e8f0;
+      --primary: #0b5c73;
+      --primary-hover: #084658;
+      --primary-light: #e4f2f7;
+      --primary-border: #b3dce8;
+      --accent: #0f766e;
+      --accent-light: #e6f6f4;
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-color: #cbd5e1;
+      --border-light: #e2e8f0;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-border: #6ee7b7;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --warning-border: #fcd34d;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.16);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* =========================================================================
+       2. HEADER & MOBILE NAVIGATION TABS
+       ========================================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-top {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background-color: var(--accent);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-header {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .btn-header:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .btn-header.btn-new {
+      background-color: var(--accent-light);
+      border-color: #99f6e4;
+      color: var(--accent);
+    }
+
+    .btn-desktop-history {
+      display: none;
+    }
+
+    .badge-count {
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .mobile-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--border-light);
+      background-color: var(--bg-subtle);
+    }
+
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 46px;
+      padding: 8px 4px;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background-color: var(--bg-surface);
+    }
+
+    /* =========================================================================
+       3. WORKSPACE & QUICK SECTION NAV
+       ========================================================================= */
+    .workspace {
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 12px 96px 12px;
+    }
+
+    .panel-view {
+      display: none;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .panel-view.active-mobile {
+      display: block;
+    }
+
+    .disclaimer-banner {
+      background-color: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: #78350f;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.4;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .section-nav {
+      position: sticky;
+      top: 109px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .section-nav::-webkit-scrollbar {
+      display: none;
+    }
+    .sec-nav-btn {
+      flex: 0 0 auto;
+      min-height: 36px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .sec-nav-btn:hover {
+      background-color: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+    .sec-nav-btn.active {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    @media (min-width: 960px) {
+      .section-nav {
+        top: 69px;
+      }
+    }
+    .card[id^="sec-"] {
+      scroll-margin-top: 170px;
+    }
+    @media (min-width: 960px) {
+      .card[id^="sec-"] {
+        scroll-margin-top: 132px;
+      }
+    }
+
+    /* =========================================================================
+       4. CARDS, GRIDS & FORM INPUTS
+       ========================================================================= */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .step-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chips-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 36px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background-color: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .chip-btn.chip-accent {
+      color: var(--accent);
+      background-color: var(--accent-light);
+      border-color: #99f6e4;
+    }
+
+    .chip-btn.chip-ok {
+      color: #065f46;
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+    }
+
+    .grid-2, .grid-3, .grid-4, .grid-5 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 481px) {
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .span-2 { grid-column: span 2; }
+      .span-3 { grid-column: span 3; }
+    }
+
+    @media (min-width: 720px) {
+      .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .auto-pill {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent);
+      background-color: var(--accent-light);
+      border: 1px solid #99f6e4;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    textarea {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      min-height: 46px;
+      padding: 9px 12px;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      color: var(--text-main);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(11, 92, 115, 0.14);
+    }
+
+    input.calc-field {
+      background-color: #f0fdfa;
+      border-color: #99f6e4;
+      font-weight: 700;
+      color: #0f5132;
+    }
+
+    textarea {
+      min-height: 74px;
+      resize: vertical;
+    }
+
+    .input-with-btn {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .input-with-btn input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .btn-inline {
+      min-height: 46px;
+      padding: 0 11px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      background-color: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sub-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sub-box-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .sub-box-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+    }
+
+    /* Aldrete / Bromage Summary Banners */
+    .score-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--primary-border);
+      background-color: var(--primary-light);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--primary);
+    }
+
+    .score-banner.ok {
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+      color: #065f46;
+    }
+
+    .score-banner.warn {
+      background-color: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: #92400e;
+    }
+
+    .score-banner.crit {
+      background-color: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: #991b1b;
+    }
+
+    .score-badge {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    /* Hemodynamic Timeline & Chart */
+    .hemo-add-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hemo-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface);
+    }
+
+    .hemo-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 600px;
+    }
+
+    .hemo-table th, .hemo-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .hemo-table th {
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .hemo-table td.hemo-time {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .hemo-minmax-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      gap: 8px;
+    }
+
+    .minmax-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .minmax-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .minmax-val {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .hemo-chart-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hemo-chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hemo-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .chart-svg-container {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .chart-svg-container svg {
+      width: 100%;
+      height: auto;
+      min-width: 480px;
+      display: block;
+    }
+
+    .checkbox-inline-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background-color: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .checkbox-inline-toggle input {
+      width: 18px;
+      height: 18px;
+      min-height: auto;
+      accent-color: var(--primary);
+    }
+
+    /* Treatment / Medication Cards */
+    .med-entry-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .med-entry-top {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .med-entry-bottom {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      align-items: end;
+    }
+
+    @media (min-width: 481px) {
+      .med-entry-top { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+      .med-entry-bottom { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr) auto; }
+    }
+
+    .med-mini-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .btn-med-del {
+      min-width: 44px;
+      min-height: 46px;
+      padding: 0 10px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--danger);
+      background-color: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .btn-add-med {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      background-color: var(--bg-surface);
+      border: 1px dashed var(--primary);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      align-self: flex-start;
+    }
+
+    /* =========================================================================
+       5. PREVIEW, HISTORY, BOTTOM BAR & MODAL
+       ========================================================================= */
+    .preview-card, .history-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .preview-header {
+      background-color: #1e293b;
+      color: #ffffff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .preview-header h2 {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .live-pill {
+      font-size: 11px;
+      font-weight: 700;
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .preview-desktop-actions {
+      display: none;
+    }
+
+    .preview-body {
+      padding: 10px;
+      background-color: #0f172a;
+    }
+
+    textarea#outputText {
+      width: 100%;
+      height: calc(100vh - 220px);
+      min-height: 420px;
+      background-color: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-y: auto;
+      resize: vertical;
+    }
+
+    .history-toolbar {
+      padding: 12px 14px;
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-io-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .history-list {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-empty {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .history-item {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      background-color: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .history-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .history-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background-color: var(--bg-muted);
+      color: var(--text-secondary);
+    }
+
+    .status-pill.ok {
+      background-color: var(--success-bg);
+      color: #065f46;
+      border: 1px solid var(--success-border);
+    }
+
+    .status-pill.alert {
+      background-color: var(--warning-bg);
+      color: #92400e;
+      border: 1px solid var(--warning-border);
+    }
+
+    .history-item-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border-light);
+      padding-top: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .history-date-saved {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .history-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .btn-sm.load {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-sm.del {
+      color: var(--danger);
+      border-color: var(--danger-border);
+      background-color: var(--danger-bg);
+    }
+
+    .mobile-bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
+      padding: 8px 10px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 46px;
+      padding: 8px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius-sm);
+      color: #ffffff;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-copy { background-color: var(--primary); }
+    .btn-download { background-color: #1e293b; }
+    .btn-save { background-color: var(--success); }
+
+    @media (min-width: 960px) {
+      .brand-sub { display: block; }
+      .mobile-tabs, .mobile-bottom-bar { display: none; }
+      .btn-desktop-history { display: inline-flex; }
+      .workspace {
+        padding: 18px 24px 36px 24px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+      #panelForm, #panelPreview { display: block !important; }
+      #panelPreview { position: sticky; top: 74px; }
+      .preview-desktop-actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        padding: 10px;
+        background-color: var(--bg-subtle);
+        border-bottom: 1px solid var(--border-light);
+      }
+      textarea#outputText { height: calc(100vh - 210px); min-height: 540px; }
+      #panelHistory {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background-color: rgba(15, 23, 42, 0.5);
+        justify-content: flex-end;
+      }
+      #panelHistory.desktop-open { display: flex; }
+      #panelHistory .history-card {
+        width: 100%;
+        max-width: 480px;
+        height: 100%;
+        border-radius: 0;
+      }
+      #panelHistory .history-list { flex: 1; overflow-y: auto; }
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background-color: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-md);
+      max-width: 390px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .checkbox-row input { width: 18px; height: 18px; min-height: auto; accent-color: var(--primary); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    .toast {
+      position: fixed;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 80;
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (min-width: 960px) {
+      .toast { bottom: 24px; left: auto; right: 24px; transform: translateY(20px); }
+      .toast.show { transform: translateY(0); }
+    }
+  </style>
+<style>:root{--primary:#23704f;--primary-hover:#23704f;--primary-light:#e7f4ed;--primary-border:#bfe0ce;--bg-app:#f2f5f7;--radius-sm:12px;--radius-md:18px}.card{box-shadow:none}.card-header{background:var(--primary-light)}input,select,textarea{border-radius:12px}button:focus-visible{outline:3px solid #23704f}</style></head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">Registro Postoperatorio Inmediato (UCPA)</div>
+          <div class="brand-sub">Continuación de Transoperatorio • Seguimiento, Aldrete, Manejo y Alta</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btnDesktopHistory" class="btn-header btn-desktop-history">
+          <span>Historial</span>
+          <span id="desktopHistoryBadge" class="badge-count">0</span>
+        </button>
+        <button type="button" id="btnNewCase" class="btn-header btn-new">
+          <span>+ Nuevo Caso</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-tabs" role="tablist" aria-label="Vistas principales">
+      <button type="button" class="tab-btn active" data-tab="panelForm" role="tab" aria-selected="true">Formulario</button>
+      <button type="button" class="tab-btn" data-tab="panelPreview" role="tab" aria-selected="false">Vista Previa</button>
+      <button type="button" class="tab-btn" data-tab="panelHistory" role="tab" aria-selected="false">
+        Historial <span id="mobileHistoryBadge" class="badge-count">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="workspace">
+
+    <!-- PANEL 1: FORMULARIO UCPA -->
+    <section id="panelForm" class="panel-view active-mobile">
+
+      <div class="disclaimer-banner" role="note">
+        <span>⚕️</span>
+        <div>
+          <strong>Aviso clínico:</strong> Herramienta de registro operativo 100% offline. Verifique siempre los puntajes de Aldrete, Bromage, dosis de rescate y criterios de alta con el juicio clínico y los protocolos de su unidad.
+        </div>
+      </div>
+
+      <nav class="section-nav" aria-label="Navegación rápida por secciones">
+        <button type="button" class="sec-nav-btn active" data-sec="sec-1">1. Ingreso</button>
+        <button type="button" class="sec-nav-btn" data-sec="sec-2">2. Hemodinamia / Gráfico</button>
+        <button type="button" class="sec-nav-btn" data-sec="sec-3">3. Aldrete / Bromage</button>
+        <button type="button" class="sec-nav-btn" data-sec="sec-4">4. Manejo y Rescates</button>
+        <button type="button" class="sec-nav-btn" data-sec="sec-5">5. Eventos / Complicaciones</button>
+        <button type="button" class="sec-nav-btn" data-sec="sec-6">6. Alta de UCPA</button>
+      </nav>
+
+      <form id="ucpaForm" class="form-stack" autocomplete="off">
+
+        <!-- SECCION 1: IDENTIFICACION E INGRESO A UCPA -->
+        <div id="sec-1" class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">1</span>
+              <h2 class="card-title">Identificación e Ingreso a UCPA</h2>
+            </div>
+            <div class="chips-bar">
+              <button type="button" id="btnLoadTransop" class="chip-btn chip-accent">↺ Importar último Transop.</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="grid-3">
+              <div class="field-group">
+                <label class="field-label" for="fecha">Fecha</label>
+                <div class="input-with-btn">
+                  <input type="date" id="fecha" />
+                  <button type="button" id="btnHoy" class="btn-inline">Hoy</button>
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="cama_ucpa">Cama / Cubículo UCPA</label>
+                <input type="text" id="cama_ucpa" placeholder="Ej. Cama 3" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="quirofano_origen">Quirófano origen</label>
+                <input type="text" id="quirofano_origen" placeholder="Ej. Q-2" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="nombre">Nombre y apellidos</label>
+              <input type="text" id="nombre" placeholder="Nombre completo del paciente" />
+            </div>
+
+            <div class="grid-4">
+              <div class="field-group">
+                <label class="field-label" for="edad">Edad (años)</label>
+                <input type="number" id="edad" inputmode="numeric" placeholder="Ej. 52" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="sexo">Sexo</label>
+                <select id="sexo">
+                  <option value="">--</option>
+                  <option value="M">M</option>
+                  <option value="F">F</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="peso">Peso (kg)</label>
+                <input type="number" id="peso" inputmode="decimal" step="0.1" placeholder="Ej. 70" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="asa">ASA</label>
+                <select id="asa">
+                  <option value="">--</option>
+                  <option value="ASA I">ASA I</option>
+                  <option value="ASA II">ASA II</option>
+                  <option value="ASA III">ASA III</option>
+                  <option value="ASA IV">ASA IV</option>
+                  <option value="ASA V">ASA V</option>
+                  <option value="ASA E">ASA E</option><option value="ASA I-E">ASA I-E</option><option value="ASA II-E">ASA II-E</option><option value="ASA III-E">ASA III-E</option><option value="ASA IV-E">ASA IV-E</option><option value="ASA V-E">ASA V-E</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="intervencion">Intervención realizada</label>
+                <input type="text" id="intervencion" placeholder="Procedimiento quirúrgico efectuado" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="tecnica_anestesica">Técnica anestésica recibida</label>
+                <select id="tecnica_anestesica">
+                  <option value="">Seleccionar...</option>
+                  <option value="Anestesia General">Anestesia General</option>
+                  <option value="Anestesia Regional (Neuroaxial)">Anestesia Regional (Neuroaxial)</option>
+                  <option value="Anestesia Regional (Bloqueo periférico)">Anestesia Regional (Bloqueo periférico)</option>
+                  <option value="Combinada (General + Regional)">Combinada (General + Regional)</option>
+                  <option value="Sedación">Sedación</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="field-group">
+                <label class="field-label" for="t_ingreso">Hora ingreso UCPA</label>
+                <div class="input-with-btn">
+                  <input type="time" id="t_ingreso" />
+                  <button type="button" class="btn-inline js-now-btn" data-target="t_ingreso">Ahora</button>
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="t_egreso">Hora egreso / alta</label>
+                <div class="input-with-btn">
+                  <input type="time" id="t_egreso" />
+                  <button type="button" class="btn-inline js-now-btn" data-target="t_egreso">Ahora</button>
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="duracion_ucpa">
+                  <span>Estancia total</span>
+                  <span class="auto-pill">Auto</span>
+                </label>
+                <input type="text" id="duracion_ucpa" class="calc-field" readonly placeholder="Auto" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="estado_ingreso">Condición al ingreso (conciencia, vía aérea, O2, accesos)</label>
+              <input type="text" id="estado_ingreso" placeholder="Ej. Despierto, extubado, ventilando espontáneo con O2 por cánula nasal 3 L/min, AVP #18 permeable..." />
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCION 2: SEGUIMIENTO HEMODINAMICO TEMPORAL Y GRAFICO -->
+        <div id="sec-2" class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">2</span>
+              <h2 class="card-title">Seguimiento Hemodinámico Temporal en UCPA</h2>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="hemo-add-panel">
+              <div class="sub-box-header">
+                <span class="sub-box-title">⏱ Registrar Nueva Toma</span>
+                <button type="button" id="btnHemoNow" class="chip-btn">Hora actual</button>
+              </div>
+              <div class="grid-5">
+                <div class="field-group">
+                  <label class="field-label" for="h_time">Hora</label>
+                  <input type="time" id="h_time" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="h_pas">PAS</label>
+                  <input type="number" id="h_pas" inputmode="numeric" placeholder="120" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="h_pad">PAD</label>
+                  <input type="number" id="h_pad" inputmode="numeric" placeholder="75" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="h_fc">FC</label>
+                  <input type="number" id="h_fc" inputmode="numeric" placeholder="72" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="h_spo2">SpO2 (%)</label>
+                  <input type="number" id="h_spo2" inputmode="numeric" min="0" max="100" placeholder="98" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="h_fr">FR (rpm)</label>
+                  <input type="number" id="h_fr" inputmode="numeric" placeholder="16" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="h_temp">Temp (°C)</label>
+                  <input type="number" id="h_temp" inputmode="decimal" step="0.1" placeholder="36.4" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="h_eva">EVA (0–10)</label>
+                  <input type="number" id="h_eva" inputmode="numeric" min="0" max="10" placeholder="2" />
+                </div>
+                <div class="field-group span-2" style="justify-content:flex-end;">
+                  <button type="button" id="btnAddHemoPoint" class="action-btn btn-copy" style="width:100%;">+ Registrar Toma</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="hemo-table-wrap">
+              <table class="hemo-table">
+                <thead>
+                  <tr>
+                    <th>Hora</th>
+                    <th>TA</th>
+                    <th>TAM</th>
+                    <th>FC</th>
+                    <th>SpO2</th>
+                    <th>FR</th>
+                    <th>Temp</th>
+                    <th>EVA</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="hemoTableBody">
+                  <tr><td colspan="9" style="color:var(--text-muted);font-style:italic;padding:12px;">Sin tomas registradas aún.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="sub-box">
+              <div class="sub-box-title">📊 Mínimos y Máximos Automáticos en UCPA</div>
+              <div id="hemoMinMaxGrid" class="hemo-minmax-grid"></div>
+            </div>
+
+            <div class="hemo-chart-box">
+              <div class="hemo-chart-header">
+                <span class="sub-box-title">📈 Tendencia Gráfica Postoperatoria</span>
+                <div class="chips-bar">
+                  <label class="checkbox-inline-toggle">
+                    <input type="checkbox" id="chkIncludeHemoTable" checked />
+                    <span>Incluir tabla</span>
+                  </label>
+                  <label class="checkbox-inline-toggle">
+                    <input type="checkbox" id="chkIncludeHemoGraph" checked />
+                    <span>Incluir gráfico (PNG)</span>
+                  </label>
+                </div>
+              </div>
+              <div class="chips-bar">
+                <button type="button" id="btnCopyGraphPng" class="chip-btn chip-accent">🖼️ Copiar solo gráfico (PNG)</button>
+                <button type="button" id="btnDownloadGraphPng" class="chip-btn">⬇️ Descargar gráfico (.png)</button>
+              </div>
+              <div class="hemo-legend">
+                <span class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span>PAS</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#ea580c;"></span>PAD</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#0b5c73;"></span>FC</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#059669;"></span>SpO2</span>
+              </div>
+              <div id="hemoChartContainer" class="chart-svg-container">
+                <div style="text-align:center;color:var(--text-muted);font-size:13px;padding:18px;">Agregue al menos 1 toma para visualizar la curva.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCION 3: ESCALA ALDRETE, BROMAGE Y DOLOR -->
+        <div id="sec-3" class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">3</span>
+              <h2 class="card-title">Escala de Aldrete, Bromage y Valoración del Dolor</h2>
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- ALDRETE -->
+            <div class="sub-box">
+              <div class="sub-box-title">Escala de Aldrete Modificada (Alta habitual ≥ 9 / 10)</div>
+              <div class="grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="ald_actividad">Actividad muscular</label>
+                  <select id="ald_actividad" class="js-aldrete"><option value="">Sin valorar</option>
+                    <option value="2">2 — Mueve 4 extremidades voluntariamente</option>
+                    <option value="1">1 — Mueve 2 extremidades</option>
+                    <option value="0">0 — Incapaz de mover extremidades</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="ald_respiracion">Respiración</label>
+                  <select id="ald_respiracion" class="js-aldrete"><option value="">Sin valorar</option>
+                    <option value="2">2 — Respira profundo y tose libremente</option>
+                    <option value="1">1 — Disnea o respiración limitada</option>
+                    <option value="0">0 — Apnea</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="ald_circulacion">Circulación (TA respecto al basal)</label>
+                  <select id="ald_circulacion" class="js-aldrete"><option value="">Sin valorar</option>
+                    <option value="2">2 — TA ± 20% del nivel preanestésico</option>
+                    <option value="1">1 — TA ± 20–50% del nivel preanestésico</option>
+                    <option value="0">0 — TA ± 50% del nivel preanestésico</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="ald_conciencia">Conciencia</label>
+                  <select id="ald_conciencia" class="js-aldrete"><option value="">Sin valorar</option>
+                    <option value="2">2 — Completamente despierto</option>
+                    <option value="1">1 — Despierta al llamado</option>
+                    <option value="0">0 — No responde</option>
+                  </select>
+                </div>
+                <div class="field-group span-2">
+                  <label class="field-label" for="ald_spo2">Saturación de O2</label>
+                  <select id="ald_spo2" class="js-aldrete"><option value="">Sin valorar</option>
+                    <option value="2">2 — SpO2 &gt; 92% al aire ambiente</option>
+                    <option value="1">1 — Necesita O2 para mantener SpO2 &gt; 90%</option>
+                    <option value="0">0 — SpO2 &lt; 90% incluso con O2</option>
+                  </select>
+                </div>
+              </div>
+              <div id="aldreteBanner" class="score-banner ok">
+                <span id="aldreteStatusText">Aldrete: Apto para alta de UCPA</span>
+                <span id="aldreteScoreVal" class="score-badge">10 / 10</span>
+              </div>
+            </div>
+
+            <!-- BROMAGE & DOLOR -->
+            <div class="grid-3">
+              <div class="field-group">
+                <label class="field-label" for="bromage">Escala Bromage (si regional)</label>
+                <select id="bromage">
+                  <option value="No aplica">No aplica</option>
+                  <option value="0 (Sin bloqueo - movilidad completa)">0 — Sin bloqueo motor</option>
+                  <option value="1 (Incapacidad elevar pierna extendida)">1 — Dobla rodilla y pie</option>
+                  <option value="2 (Incapacidad flexionar rodilla)">2 — Solo mueve pie</option>
+                  <option value="3 (Bloqueo motor completo)">3 — Bloqueo completo</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="eva_ingreso">EVA Dolor al ingreso (0–10)</label>
+                <input type="number" id="eva_ingreso" inputmode="numeric" min="0" max="10" placeholder="Ej. 3" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="eva_alta">EVA Dolor al alta (0–10)</label>
+                <input type="number" id="eva_alta" inputmode="numeric" min="0" max="10" placeholder="Ej. 1" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCION 4: MANEJO, OXIGENOTERAPIA Y RESCATES -->
+        <div id="sec-4" class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">4</span>
+              <h2 class="card-title">Manejo en UCPA, Oxigenoterapia y Fármacos</h2>
+            </div>
+            <div class="chips-bar">
+              <button type="button" id="chipAnalgesiaRescate" class="chip-btn chip-accent">+ Dipirona / Ketorolaco</button>
+              <button type="button" id="chipNvpoRescate" class="chip-btn chip-accent">+ Ondansetrón 4mg</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="grid-3">
+              <div class="field-group">
+                <label class="field-label" for="oxigenoterapia">Oxigenoterapia</label>
+                <input type="text" id="oxigenoterapia" placeholder="Ej. Aire ambiente / Cánula nasal 3 L/min" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="fluidos_ucpa">Fluidos IV en UCPA (mL)</label>
+                <input type="text" id="fluidos_ucpa" placeholder="Ej. Ringer Lactato 500 mL" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="diuresis_ucpa">Diuresis en UCPA (mL)</label>
+                <input type="text" id="diuresis_ucpa" placeholder="Ej. 200 mL / Sin sonda" />
+              </div>
+            </div>
+
+            <div class="sub-box">
+              <div class="sub-box-title">Medicamentos / Analgesia / Antieméticos Administrados</div>
+              <div id="medListContainer" class="form-stack"></div>
+              <button type="button" id="btnAddMed" class="btn-add-med">+ Agregar medicamento administrado</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCION 5: EVENTOS / COMPLICACIONES EN UCPA -->
+        <div id="sec-5" class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">5</span>
+              <h2 class="card-title">Eventos, NVPO y Complicaciones</h2>
+            </div>
+            <div class="chips-bar">
+              <button type="button" id="chipSinEventos" class="chip-btn chip-ok">✓ Sin complicaciones</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="nvpo">Náuseas / Vómitos (NVPO)</label>
+                <select id="nvpo">
+                  <option value="No">No</option>
+                  <option value="Náuseas leves">Náuseas leves</option>
+                  <option value="Vómitos (1 episodio)">Vómitos (1 episodio)</option>
+                  <option value="Vómitos persistentes">Vómitos persistentes</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="escalofrios">Escalofríos / Hipotermia</label>
+                <select id="escalofrios">
+                  <option value="No">No</option>
+                  <option value="Leves (calentamiento activo)">Leves (calentamiento activo)</option>
+                  <option value="Moderados/Severos">Moderados/Severos</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="eventos_detalle">Detalle de incidentes / complicaciones y conducta</label>
+              <textarea id="eventos_detalle" rows="2" placeholder="Sin eventos adversos o describa hipotensión, bradicardia, desaturación, sangrado, etc."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCION 6: ALTA DE UCPA Y RESPONSABLE -->
+        <div id="sec-6" class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">6</span>
+              <h2 class="card-title">Criterio de Alta, Destino e Indicaciones</h2>
+            </div>
+            <div class="chips-bar">
+              <button type="button" id="chipAltaStd" class="chip-btn chip-accent">+ Alta estándar a sala</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="destino_alta">Destino al alta de UCPA</label>
+                <select id="destino_alta">
+                  <option value="">Seleccionar...</option>
+                  <option value="Sala de hospitalización">Sala de hospitalización</option>
+                  <option value="UCI / Terapia intensiva">UCI / Terapia intensiva</option>
+                  <option value="Observación / Corta estancia">Observación / Corta estancia</option>
+                  <option value="Domicilio (Alta ambulatoria)">Domicilio (Alta ambulatoria)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="estado_alta">Condición clínica al alta</label>
+                <input type="text" id="estado_alta" placeholder="Ej. Estable hemodinámicamente, afebril, dolor controlado..." />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="indicaciones_alta">Indicaciones para sala / domicilio</label>
+              <textarea id="indicaciones_alta" rows="3" placeholder="Analgesia pautada, hidratación, reinicio vía oral, signos de alarma..."></textarea>
+            </div>
+
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="medico_responsable">Dr./Dra. responsable del alta</label>
+                <input type="text" id="medico_responsable" placeholder="Nombre y apellidos" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="registro_med">Registro</label>
+                <input type="text" id="registro_med" placeholder="Número de registro" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </form>
+    </section>
+
+    <!-- PANEL 2: VISTA PREVIA -->
+    <aside id="panelPreview" class="panel-view">
+      <div class="preview-card">
+        <div class="preview-header">
+          <h2>Informe UCPA (Tiempo real)</h2>
+          <span class="live-pill">Listo para copiar</span>
+        </div>
+
+        <div class="preview-desktop-actions">
+          <button type="button" class="action-btn btn-copy js-copy-btn">Copiar Texto</button>
+          <button type="button" class="action-btn btn-download js-download-btn">Guardar .txt</button>
+          <button type="button" class="action-btn btn-save js-save-btn">Guardar Historial</button>
+        </div>
+
+        <div class="preview-body">
+          <textarea id="outputText" readonly aria-label="Informe de postoperatorio inmediato en texto plano"></textarea>
+        </div>
+      </div>
+    </aside>
+
+    <!-- PANEL 3: HISTORIAL LOCAL -->
+    <section id="panelHistory" class="panel-view">
+      <div class="history-card">
+        <div class="card-header">
+          <h2 class="card-title">Historial UCPA (Local)</h2>
+          <button type="button" id="btnCloseDesktopHistory" class="btn-sm btn-desktop-history">Cerrar</button>
+        </div>
+
+        <div class="history-toolbar">
+          <input type="text" id="historySearch" placeholder="Buscar por paciente, intervención, fecha o destino..." />
+          <div class="history-io-row">
+            <button type="button" id="btnExportJson" class="btn-sm">Exportar JSON</button>
+            <button type="button" id="btnImportJsonTrigger" class="btn-sm">Importar JSON</button>
+            <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+          </div>
+        </div>
+
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mobile-bottom-bar" role="region" aria-label="Acciones rápidas">
+    <button type="button" class="action-btn btn-copy js-copy-btn">Copiar Texto</button>
+    <button type="button" class="action-btn btn-download js-download-btn">Guardar .txt</button>
+    <button type="button" class="action-btn btn-save js-save-btn">Guardar Historial</button>
+  </footer>
+
+  <!-- MODAL NUEVO CASO -->
+  <div id="newCaseModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 style="font-size:17px;font-weight:700;">Iniciar Nuevo Registro UCPA</h3>
+      <p style="font-size:14px;color:var(--text-secondary);">Se limpiarán los campos del paciente actual para comenzar un nuevo seguimiento.</p>
+      <label class="checkbox-row">
+        <input type="checkbox" id="chkKeepDoc" checked />
+        <span>Conservar Médico responsable y Registro</span>
+      </label>
+      <div class="modal-actions">
+        <button type="button" id="btnCancelNewCase" class="btn-sm">Cancelar</button>
+        <button type="button" id="btnConfirmNewCase" class="btn-sm load">Limpiar caso</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_HISTORY = 'ucpa_v1_history';
+      const STORAGE_DOCTOR = 'ucpa_v1_doctor';
+      const TRANSOP_HISTORY_KEY = 'transop_v3_history_v1';
+
+      const allIds = [
+        'fecha', 'cama_ucpa', 'quirofano_origen', 'nombre', 'edad', 'sexo', 'peso', 'asa',
+        'intervencion', 'tecnica_anestesica', 't_ingreso', 't_egreso', 'duracion_ucpa', 'estado_ingreso',
+        'ald_actividad', 'ald_respiracion', 'ald_circulacion', 'ald_conciencia', 'ald_spo2',
+        'bromage', 'eva_ingreso', 'eva_alta',
+        'oxigenoterapia', 'fluidos_ucpa', 'diuresis_ucpa',
+        'nvpo', 'escalofrios', 'eventos_detalle',
+        'destino_alta', 'estado_alta', 'indicaciones_alta',
+        'medico_responsable', 'registro_med'
+      ];
+
+      const els = {};
+      allIds.forEach(function (id) { els[id] = document.getElementById(id); });
+
+      const form = document.getElementById('ucpaForm');
+      const outputText = document.getElementById('outputText');
+      const chkIncludeHemoTable = document.getElementById('chkIncludeHemoTable');
+      const chkIncludeHemoGraph = document.getElementById('chkIncludeHemoGraph');
+
+      let hemoRecords = [];
+      let medEntries = [];
+      let activeCaseId = null;
+
+      // Helpers
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+      }
+
+      function escapeHtml(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function setTodayDate() {
+        const n = new Date();
+        els.fecha.value = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+      }
+
+      function formatDisplayDate(iso) {
+        if (!iso) return '';
+        const p = iso.split('-');
+        return p.length === 3 ? (p[2] + '/' + p[1] + '/' + p[0]) : iso;
+      }
+
+      function getCurrentHHMM() {
+        const n = new Date();
+        return String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
+      }
+
+      function computeDurationMinutes(startStr, endStr) {
+        if (!startStr || !endStr) return null;
+        const sp = startStr.split(':');
+        const ep = endStr.split(':');
+        if (sp.length < 2 || ep.length < 2) return null;
+        const s = parseInt(sp[0], 10) * 60 + parseInt(sp[1], 10);
+        let e = parseInt(ep[0], 10) * 60 + parseInt(ep[1], 10);
+        if (isNaN(s) || isNaN(e)) return null;
+        if (e < s) e += 1440;
+        return e - s;
+      }
+
+      function updateDuration() {
+        const mins = computeDurationMinutes(els.t_ingreso.value, els.t_egreso.value);
+        if (mins === null) {
+          els.duracion_ucpa.value = '';
+          return;
+        }
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        els.duracion_ucpa.value = h > 0 ? (h + ' h ' + m + ' min') : (m + ' min');
+      }
+
+      // Aldrete calculator
+      function getAldreteTotal() {
+        return ['ald_actividad', 'ald_respiracion', 'ald_circulacion', 'ald_conciencia', 'ald_spo2']
+          .reduce(function (sum, id) { return sum + parseInt(els[id].value || '0', 10); }, 0);
+      }
+
+      function updateAldreteBanner() {
+        const total = getAldreteTotal();
+        const banner = document.getElementById('aldreteBanner');
+        const statusText = document.getElementById('aldreteStatusText');
+        document.getElementById('aldreteScoreVal').textContent = total + ' / 10';
+
+        if (total >= 9) {
+          banner.className = 'score-banner ok';
+          statusText.textContent = 'Aldrete: Criterio favorable para alta de UCPA (≥ 9)';
+        } else if (total >= 7) {
+          banner.className = 'score-banner warn';
+          statusText.textContent = 'Aldrete: Continuar vigilancia en UCPA (7–8)';
+        } else {
+          banner.className = 'score-banner crit';
+          statusText.textContent = 'Aldrete: Recuperación incompleta / riesgo (< 7)';
+        }
+        if (!(['ald_actividad','ald_respiracion','ald_circulacion','ald_conciencia','ald_spo2'].every(function(i){return els[i].value!==''}))) { banner.className='score-banner warn'; statusText.textContent='Aldrete sin valorar o incompleto'; document.getElementById('aldreteScoreVal').textContent='— / 10'; }
+      }
+
+      // Import last Transoperatorio record from same localStorage origin
+      document.getElementById('btnLoadTransop').addEventListener('click', function () {
+        try {
+          const raw = localStorage.getItem(TRANSOP_HISTORY_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          if (!list.length || !list[0].data) {
+            showToast('No se encontró ningún registro previo de Transoperatorio');
+            return;
+          }
+          const d = list[0].data;
+          if (!confirm('¿Importar los datos de ' + (d.nombre || 'paciente sin nombre') + '?')) return;
+          if (d.nombre) els.nombre.value = d.nombre;
+          if (d.edad) els.edad.value = d.edad;
+          if (d.sexo) els.sexo.value = d.sexo;
+          if (d.peso) els.peso.value = d.peso;
+          if (d.asa) els.asa.value = d.asa;
+          if (d.quirofano) els.quirofano_origen.value = d.quirofano;
+          if (d.intervencion) els.intervencion.value = d.intervencion;
+          if (d.estado_egreso) els.estado_ingreso.value = d.estado_egreso;
+          if (d.tipo_anestesia === 'general') els.tecnica_anestesica.value = 'Anestesia General';
+          else if (d.tipo_anestesia === 'regional') els.tecnica_anestesica.value = 'Anestesia Regional (Neuroaxial)';
+          else if (d.tipo_anestesia === 'combinada') els.tecnica_anestesica.value = 'Combinada (General + Regional)';
+          renderTemplate();
+          showToast('Datos importados del último Transoperatorio: ' + (d.nombre || 'Paciente'));
+        } catch (e) {
+          showToast('No se pudo leer el historial de Transoperatorio');
+        }
+      });
+
+      // Hemodynamic timeline
+      function computeHemoStats() {
+        const stats = {
+          pas: { min: null, max: null },
+          pad: { min: null, max: null },
+          fc: { min: null, max: null },
+          spo2: { min: null, max: null },
+          fr: { min: null, max: null },
+          temp: { min: null, max: null },
+          eva: { min: null, max: null }
+        };
+        hemoRecords.forEach(function (r) {
+          Object.keys(stats).forEach(function (k) {
+            if (r[k] !== '' && r[k] !== undefined && !isNaN(parseFloat(r[k]))) {
+              const v = parseFloat(r[k]);
+              if (stats[k].min === null || v < stats[k].min) stats[k].min = v;
+              if (stats[k].max === null || v > stats[k].max) stats[k].max = v;
+            }
+          });
+        });
+        return stats;
+      }
+
+      function fmtRange(o) {
+        if (o.min === null || o.max === null) return '';
+        return o.min === o.max ? String(o.min) : (o.min + '-' + o.max);
+      }
+
+      function renderHemo() {
+        hemoRecords.sort(function (a, b) { return (a.time || '').localeCompare(b.time || ''); });
+        const tbody = document.getElementById('hemoTableBody');
+        if (!hemoRecords.length) {
+          tbody.innerHTML = '<tr><td colspan="9" style="color:var(--text-muted);font-style:italic;padding:12px;">Sin tomas registradas aún.</td></tr>';
+        } else {
+          tbody.innerHTML = hemoRecords.map(function (r) {
+            let tam = '--';
+            if (r.pas !== '' && r.pad !== '' && !isNaN(r.pas) && !isNaN(r.pad)) {
+              tam = Math.round((parseFloat(r.pas) + 2 * parseFloat(r.pad)) / 3);
+            }
+            const ta = (r.pas !== '' || r.pad !== '') ? ((r.pas || '--') + '/' + (r.pad || '--')) : '--';
+            return (
+              '<tr>' +
+                '<td class="hemo-time">' + escapeHtml(r.time || '--:--') + '</td>' +
+                '<td>' + escapeHtml(ta) + '</td>' +
+                '<td>' + escapeHtml(String(tam)) + '</td>' +
+                '<td>' + escapeHtml(r.fc !== '' ? r.fc : '--') + '</td>' +
+                '<td>' + escapeHtml(r.spo2 !== '' ? r.spo2 + '%' : '--') + '</td>' +
+                '<td>' + escapeHtml(r.fr !== '' ? r.fr : '--') + '</td>' +
+                '<td>' + escapeHtml(r.temp !== '' ? r.temp : '--') + '</td>' +
+                '<td>' + escapeHtml(r.eva !== '' ? r.eva : '--') + '</td>' +
+                '<td><button type="button" class="btn-sm del js-del-hemo" data-hid="' + escapeHtml(r.id) + '" style="min-height:30px;padding:2px 8px;">×</button></td>' +
+              '</tr>'
+            );
+          }).join('');
+        }
+
+        const st = computeHemoStats();
+        document.getElementById('hemoMinMaxGrid').innerHTML = [
+          { l: 'PAS', v: fmtRange(st.pas) || '--' },
+          { l: 'PAD', v: fmtRange(st.pad) || '--' },
+          { l: 'FC', v: fmtRange(st.fc) || '--' },
+          { l: 'SpO2 (%)', v: fmtRange(st.spo2) || '--' },
+          { l: 'FR', v: fmtRange(st.fr) || '--' },
+          { l: 'Temp (°C)', v: fmtRange(st.temp) || '--' },
+          { l: 'EVA', v: fmtRange(st.eva) || '--' }
+        ].map(function (it) {
+          return '<div class="minmax-card"><div class="minmax-label">' + escapeHtml(it.l) + '</div><div class="minmax-val">' + escapeHtml(it.v) + '</div></div>';
+        }).join('');
+
+        renderHemoChart();
+      }
+
+      function renderHemoChart() {
+        const c = document.getElementById('hemoChartContainer');
+        if (!hemoRecords.length) {
+          c.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:13px;padding:18px;">Agregue al menos 1 toma para visualizar la curva.</div>';
+          return;
+        }
+        const W = Math.max(540, hemoRecords.length * 76 + 80);
+        const H = 240, padL = 44, padR = 20, padT = 18, padB = 34;
+        const cW = W - padL - padR, cH = H - padT - padB;
+        const yMin = 30, yMax = 200;
+        const yPos = function (v) { return padT + cH - ((Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * cH; };
+        const xPos = function (i) { return hemoRecords.length === 1 ? padL + cW / 2 : padL + (i / (hemoRecords.length - 1)) * cW; };
+
+        let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fff"/>';
+        [40, 60, 80, 100, 120, 140, 160, 180].forEach(function (t) {
+          const y = yPos(t);
+          svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="#e2e8f0" stroke-width="1"/>';
+          svg += '<text x="' + (padL - 8) + '" y="' + (y + 4) + '" font-size="10" fill="#64748b" text-anchor="end" font-family="sans-serif">' + t + '</text>';
+        });
+        hemoRecords.forEach(function (r, i) {
+          const x = xPos(i);
+          svg += '<line x1="' + x + '" y1="' + padT + '" x2="' + x + '" y2="' + (H - padB) + '" stroke="#f1f5f9"/>';
+          svg += '<text x="' + x + '" y="' + (H - 12) + '" font-size="10" fill="#334155" font-weight="bold" text-anchor="middle" font-family="monospace">' + escapeHtml(r.time || '--') + '</text>';
+        });
+        [{ k: 'pas', col: '#dc2626' }, { k: 'pad', col: '#ea580c' }, { k: 'fc', col: '#0b5c73' }, { k: 'spo2', col: '#059669' }].forEach(function (s) {
+          const pts = [];
+          hemoRecords.forEach(function (r, i) {
+            if (r[s.k] !== '' && !isNaN(parseFloat(r[s.k]))) pts.push({ x: xPos(i), y: yPos(parseFloat(r[s.k])), v: r[s.k] });
+          });
+          if (pts.length > 1) {
+            svg += '<path d="' + pts.map(function (p, idx) { return (idx === 0 ? 'M' : 'L') + p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ') + '" fill="none" stroke="' + s.col + '" stroke-width="2.4" stroke-linejoin="round"/>';
+          }
+          pts.forEach(function (p) {
+            svg += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4" fill="' + s.col + '" stroke="#fff" stroke-width="1.2"/>';
+            svg += '<text x="' + p.x.toFixed(1) + '" y="' + (p.y - 7).toFixed(1) + '" font-size="9" fill="' + s.col + '" font-weight="bold" text-anchor="middle" font-family="sans-serif">' + escapeHtml(p.v) + '</text>';
+          });
+        });
+        svg += '</svg>';
+        c.innerHTML = svg;
+      }
+
+      function getChartPng(cb) {
+        const svgEl = document.querySelector('#hemoChartContainer svg');
+        if (!svgEl) { cb(null, null); return; }
+        let svgStr = new XMLSerializer().serializeToString(svgEl);
+        if (svgStr.indexOf('xmlns=') === -1) svgStr = svgStr.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+        const vb = svgEl.getAttribute('viewBox').split(' ');
+        const canvas = document.createElement('canvas');
+        canvas.width = (parseInt(vb[2], 10) || 600) * 2;
+        canvas.height = (parseInt(vb[3], 10) || 240) * 2;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const img = new Image();
+        const url = URL.createObjectURL(new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' }));
+        img.onload = function () {
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          const dataUrl = canvas.toDataURL('image/png');
+          canvas.toBlob(function (blob) { cb(dataUrl, blob); }, 'image/png');
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); cb(null, null); };
+        img.src = url;
+      }
+
+      document.getElementById('btnHemoNow').addEventListener('click', function () {
+        document.getElementById('h_time').value = getCurrentHHMM();
+      });
+
+      document.getElementById('btnAddHemoPoint').addEventListener('click', function () {
+        const t = document.getElementById('h_time').value || getCurrentHHMM();
+        const pas = document.getElementById('h_pas').value.trim();
+        const pad = document.getElementById('h_pad').value.trim();
+        const fc = document.getElementById('h_fc').value.trim();
+        const spo2 = document.getElementById('h_spo2').value.trim();
+        const fr = document.getElementById('h_fr').value.trim();
+        const temp = document.getElementById('h_temp').value.trim();
+        const eva = document.getElementById('h_eva').value.trim();
+
+        if (!pas && !pad && !fc && !spo2 && !fr && !temp && !eva) {
+          showToast('Ingrese al menos un parámetro');
+          return;
+        }
+        hemoRecords.push({ id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), time: t, pas: pas, pad: pad, fc: fc, spo2: spo2, fr: fr, temp: temp, eva: eva });
+        ['h_pas', 'h_pad', 'h_fc', 'h_spo2', 'h_fr', 'h_temp', 'h_eva'].forEach(function (id) { document.getElementById(id).value = ''; });
+        document.getElementById('h_time').value = getCurrentHHMM();
+        renderHemo();
+        renderTemplate();
+        showToast('Toma registrada (' + t + ')');
+      });
+
+      document.getElementById('hemoTableBody').addEventListener('click', function (e) {
+        const btn = e.target.closest('.js-del-hemo');
+        if (!btn) return;
+        hemoRecords = hemoRecords.filter(function (x) { return x.id !== btn.getAttribute('data-hid'); });
+        renderHemo();
+        renderTemplate();
+      });
+
+      document.getElementById('btnCopyGraphPng').addEventListener('click', function () {
+        if (!hemoRecords.length) { showToast('Registre al menos una toma primero'); return; }
+        getChartPng(function (dataUrl, blob) {
+          if (!blob) { showToast('Error al generar PNG'); return; }
+          if (navigator.clipboard && window.ClipboardItem && window.isSecureContext) {
+            navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () {
+              showToast('Gráfico copiado como imagen (PNG)');
+            }).catch(function () { showToast('Use Descargar (.png) en este navegador'); });
+          } else {
+            showToast('Portapapeles de imagen no soportado; use Descargar .png');
+          }
+        });
+      });
+
+      document.getElementById('btnDownloadGraphPng').addEventListener('click', function () {
+        if (!hemoRecords.length) { showToast('Registre al menos una toma primero'); return; }
+        getChartPng(function (dataUrl) {
+          if (!dataUrl) { showToast('Error al generar PNG'); return; }
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = 'Grafico_UCPA_' + (els.fecha.value || 'fecha') + '.png';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('Gráfico PNG descargado');
+        });
+      });
+
+      // Medications
+      function addMed(initial) {
+        medEntries.push({
+          id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          drug: (initial && initial.drug) || '',
+          dose: (initial && initial.dose) || '',
+          route: (initial && initial.route) || 'IV',
+          time: (initial && initial.time) || getCurrentHHMM(),
+          reason: (initial && initial.reason) || ''
+        });
+        renderMeds();
+        renderTemplate();
+      }
+
+      function renderMeds() {
+        const c = document.getElementById('medListContainer');
+        if (!medEntries.length) {
+          c.innerHTML = '<div style="font-size:12px;color:var(--text-muted);font-style:italic;">Sin medicamentos registrados en UCPA.</div>';
+          return;
+        }
+        c.innerHTML = medEntries.map(function (m) {
+          return (
+            '<div class="med-entry-card" data-mid="' + escapeHtml(m.id) + '">' +
+              '<div class="med-entry-top">' +
+                '<div class="field-group"><label class="med-mini-label">Fármaco</label><input type="text" data-field="drug" value="' + escapeHtml(m.drug) + '" placeholder="Ej. Ketorolaco / Ondansetrón" /></div>' +
+                '<div class="field-group"><label class="med-mini-label">Dosis</label><input type="text" data-field="dose" value="' + escapeHtml(m.dose) + '" placeholder="Ej. 30 mg" /></div>' +
+              '</div>' +
+              '<div class="med-entry-bottom">' +
+                '<div class="field-group"><label class="med-mini-label">Vía</label><input type="text" data-field="route" value="' + escapeHtml(m.route) + '" placeholder="IV / IM / VO" /></div>' +
+                '<div class="field-group"><label class="med-mini-label">Hora</label><input type="text" data-field="time" value="' + escapeHtml(m.time) + '" placeholder="HH:MM" /></div>' +
+                '<div class="field-group"><label class="med-mini-label">Motivo</label><input type="text" data-field="reason" value="' + escapeHtml(m.reason) + '" placeholder="Dolor / NVPO" /></div>' +
+                '<button type="button" class="btn-med-del js-del-med">×</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('btnAddMed').addEventListener('click', function () { addMed({}); });
+      document.getElementById('chipAnalgesiaRescate').addEventListener('click', function () {
+        addMed({ drug: 'Ketorolaco', dose: '30 mg', route: 'IV', time: getCurrentHHMM(), reason: 'Analgesia' });
+        showToast('Analgesia agregada');
+      });
+      document.getElementById('chipNvpoRescate').addEventListener('click', function () {
+        addMed({ drug: 'Ondansetrón', dose: '4 mg', route: 'IV', time: getCurrentHHMM(), reason: 'NVPO' });
+        showToast('Antiemético agregado');
+      });
+      document.getElementById('medListContainer').addEventListener('click', function (e) {
+        const del = e.target.closest('.js-del-med');
+        if (!del) return;
+        const card = e.target.closest('.med-entry-card');
+        medEntries = medEntries.filter(function (x) { return x.id !== card.getAttribute('data-mid'); });
+        renderMeds();
+        renderTemplate();
+      });
+      document.getElementById('medListContainer').addEventListener('input', function (e) {
+        const input = e.target.closest('input[data-field]');
+        if (!input) return;
+        const card = e.target.closest('.med-entry-card');
+        const entry = medEntries.find(function (x) { return x.id === card.getAttribute('data-mid'); });
+        if (entry) {
+          entry[input.getAttribute('data-field')] = input.value;
+          renderTemplate();
+        }
+      });
+
+      // Text generator
+      function buildReportText() {
+        const v = function (id) { return (els[id] && els[id].value ? els[id].value : '').trim(); };
+        const st = computeHemoStats();
+        const aldTotal = ['ald_actividad','ald_respiracion','ald_circulacion','ald_conciencia','ald_spo2'].every(function(i){return els[i].value!==''}) ? getAldreteTotal() : '--';
+
+        const lines = [
+          'REGISTRO DE POSTOPERATORIO INMEDIATO (UCPA)',
+          '',
+          'Fecha: ' + formatDisplayDate(v('fecha')) + ' | Cama UCPA: ' + v('cama_ucpa') + ' | Quirofano origen: ' + v('quirofano_origen'),
+          'Paciente: ' + v('nombre'),
+          'Edad: ' + v('edad') + ' anos | Sexo: ' + v('sexo') + ' | Peso: ' + v('peso') + ' kg | ASA: ' + v('asa'),
+          'Intervencion: ' + v('intervencion') + ' | Tecnica anestesica: ' + v('tecnica_anestesica'),
+          'Ingreso UCPA: ' + v('t_ingreso') + ' | Egreso/Alta: ' + v('t_egreso') + ' | Estancia total: ' + v('duracion_ucpa'),
+          'Condicion al ingreso: ' + v('estado_ingreso'),
+          ''
+        ];
+
+        if (chkIncludeHemoTable.checked && hemoRecords.length > 0) {
+          lines.push('SEGUIMIENTO HEMODINAMICO TEMPORAL (UCPA)');
+          lines.push('Hora  | TA        | TAM | FC  | SpO2 | FR  | Temp | EVA');
+          lines.push('------+-----------+-----+-----+------+-----+------+----');
+          hemoRecords.forEach(function (r) {
+            let tam = '--';
+            if (r.pas !== '' && r.pad !== '' && !isNaN(r.pas) && !isNaN(r.pad)) {
+              tam = String(Math.round((parseFloat(r.pas) + 2 * parseFloat(r.pad)) / 3));
+            }
+            const ta = (r.pas !== '' || r.pad !== '') ? ((r.pas || '--') + '/' + (r.pad || '--')) : '--';
+            lines.push(
+              (r.time || '--:--').padEnd(5) + ' | ' +
+              ta.padEnd(9) + ' | ' +
+              tam.padEnd(3) + ' | ' +
+              String(r.fc !== '' ? r.fc : '--').padEnd(3) + ' | ' +
+              String(r.spo2 !== '' ? r.spo2 + '%' : '--').padEnd(4) + ' | ' +
+              String(r.fr !== '' ? r.fr : '--').padEnd(3) + ' | ' +
+              String(r.temp !== '' ? r.temp : '--').padEnd(4) + ' | ' +
+              String(r.eva !== '' ? r.eva : '--')
+            );
+          });
+          lines.push('Min-Max -> PAS: ' + (fmtRange(st.pas) || '--') + ' | PAD: ' + (fmtRange(st.pad) || '--') + ' | FC: ' + (fmtRange(st.fc) || '--') + ' | SpO2: ' + (fmtRange(st.spo2) || '--') + '% | FR: ' + (fmtRange(st.fr) || '--') + ' | Temp: ' + (fmtRange(st.temp) || '--') + ' C | EVA: ' + (fmtRange(st.eva) || '--'));
+          lines.push('');
+        }
+
+        const medsFormatted = medEntries
+          .filter(function (m) { return m.drug.trim(); })
+          .map(function (m) {
+            const base = [m.drug.trim(), m.dose.trim()].filter(Boolean).join(' ');
+            const meta = [m.route ? 'Via: ' + m.route : '', m.time ? 'Hora: ' + m.time : '', m.reason ? m.reason : ''].filter(Boolean).join(' | ');
+            return meta ? (base + ' (' + meta + ')') : base;
+          }).join('; ');
+
+        lines.push(
+          'ESCALAS Y VALORACION CLINICA',
+          '• Aldrete modificado: ' + aldTotal + ' / 10 (Actividad: ' + v('ald_actividad') + ' | Respiracion: ' + v('ald_respiracion') + ' | Circulacion: ' + v('ald_circulacion') + ' | Conciencia: ' + v('ald_conciencia') + ' | SpO2: ' + v('ald_spo2') + ')',
+          '• Bromage: ' + v('bromage') + ' | EVA dolor ingreso: ' + v('eva_ingreso') + ' / 10 | EVA dolor alta: ' + v('eva_alta') + ' / 10',
+          '',
+          'MANEJO EN UCPA',
+          '• Oxigenoterapia: ' + v('oxigenoterapia'),
+          '• Fluidos IV: ' + v('fluidos_ucpa') + ' | Diuresis: ' + v('diuresis_ucpa'),
+          '• Medicamentos administrados: ' + (medsFormatted || 'Ninguno'),
+          '',
+          'EVENTOS Y COMPLICACIONES',
+          '• NVPO: ' + v('nvpo') + ' | Escalofrios: ' + v('escalofrios'),
+          '• Detalle: ' + v('eventos_detalle'),
+          '',
+          'ALTA DE UCPA',
+          '• Destino: ' + v('destino_alta'),
+          '• Condicion al alta: ' + v('estado_alta'),
+          '• Indicaciones: ' + v('indicaciones_alta'),
+          '',
+          'Medico responsable: Dr./Dra. ' + v('medico_responsable') + ' | Registro: ' + v('registro_med')
+        );
+
+        return lines.join('\n');
+      }
+
+      function renderTemplate() {
+        outputText.value = buildReportText();
+      }
+
+      // Copy & Download
+      function copyText() {
+        const text = buildReportText();
+        outputText.value = text;
+        function fallback() {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); showToast('Informe copiado'); } catch (e) { showToast('Copie manualmente desde Vista Previa'); }
+          document.body.removeChild(ta);
+        }
+
+        if (chkIncludeHemoGraph.checked && hemoRecords.length > 0 && navigator.clipboard && window.ClipboardItem && window.isSecureContext) {
+          getChartPng(function (dataUrl) {
+            if (!dataUrl) { navigator.clipboard.writeText(text).then(function () { showToast('Informe copiado (texto)'); }).catch(fallback); return; }
+            const htmlPayload = '<div style="font-family:monospace;white-space:pre-wrap;font-size:13px;">' + escapeHtml(text) + '</div><div style="margin-top:12px;"><strong>Tendencia Grafica UCPA</strong><br><img src="' + dataUrl + '" style="max-width:100%;height:auto;border:1px solid #cbd5e1;" /></div>';
+            navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([text], { type: 'text/plain' }), 'text/html': new Blob([htmlPayload], { type: 'text/html' }) })])
+              .then(function () { showToast('Informe + gráfico PNG copiados'); })
+              .catch(function () { navigator.clipboard.writeText(text).then(function () { showToast('Informe copiado en texto'); }).catch(fallback); });
+          });
+          return;
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(function () { showToast('Informe copiado al portapapeles'); }).catch(fallback);
+        } else { fallback(); }
+      }
+
+      function downloadTxt() {
+        const text = buildReportText();
+        const name = ((els.nombre.value || '').trim() || 'Paciente').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9\s_-]/g, '').trim().replace(/\s+/g, '_');
+        const blob = new Blob(['\uFEFF' + text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'UCPA_' + name + '_' + (els.fecha.value || 'fecha') + '.txt';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showToast('Archivo .txt descargado');
+      }
+
+      // History with overwrite-on-edit support
+      function saveDoctor() {
+        try { localStorage.setItem(STORAGE_DOCTOR, JSON.stringify({ m: els.medico_responsable.value, r: els.registro_med.value })); } catch (e) {}
+      }
+      function loadDoctor() {
+        try {
+          const d = JSON.parse(localStorage.getItem(STORAGE_DOCTOR) || '{}');
+          if (d.m) els.medico_responsable.value = d.m;
+          if (d.r) els.registro_med.value = d.r;
+        } catch (e) {}
+      }
+      function readHistory() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_HISTORY) || '[]'); } catch (e) { return []; }
+      }
+      function writeHistory(list) {
+        try { localStorage.setItem(STORAGE_HISTORY, JSON.stringify(list)); } catch (e) { showToast('Error de almacenamiento'); }
+        renderHistory();
+      }
+      function saveCase() {
+        const snap = {};
+        allIds.forEach(function (id) { snap[id] = els[id].value; });
+        snap.hemoRecords = JSON.parse(JSON.stringify(hemoRecords));
+        snap.medEntries = JSON.parse(JSON.stringify(medEntries));
+        snap.includeHemoTable = chkIncludeHemoTable.checked;
+        snap.includeHemoGraph = chkIncludeHemoGraph.checked;
+
+        const now = new Date();
+        const stamp = now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const list = readHistory();
+
+        if (activeCaseId) {
+          const idx = list.findIndex(function (x) { return String(x.id) === String(activeCaseId); });
+          if (idx !== -1) {
+            list[idx] = { id: list[idx].id, savedAt: stamp + ' (actualizado)', data: snap };
+            writeHistory(list);
+            showToast('Registro actualizado en el historial');
+            return;
+          }
+        }
+        const newId = Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        list.unshift({ id: newId, savedAt: stamp, data: snap });
+        activeCaseId = newId;
+        
+        writeHistory(list);
+        showToast('Nuevo caso UCPA guardado');
+      }
+
+      function renderHistory() {
+        const q = (document.getElementById('historySearch').value || '').trim().toLowerCase();
+        const list = readHistory();
+        document.getElementById('mobileHistoryBadge').textContent = list.length;
+        document.getElementById('desktopHistoryBadge').textContent = list.length;
+        const filtered = q ? list.filter(function (it) {
+          const d = it.data || {};
+          return [d.nombre, d.intervencion, d.destino_alta, formatDisplayDate(d.fecha)].join(' ').toLowerCase().indexOf(q) !== -1;
+        }) : list;
+        const c = document.getElementById('historyList');
+        if (!filtered.length) {
+          c.innerHTML = '<div class="history-empty">' + (list.length ? 'Sin coincidencias.' : 'No hay casos UCPA guardados todavía.') + '</div>';
+          return;
+        }
+        c.innerHTML = filtered.map(function (it) {
+          const d = it.data || {};
+          return (
+            '<div class="history-item">' +
+              '<div class="history-item-top">' +
+                '<div><div class="history-name">' + escapeHtml(d.nombre || 'Paciente sin nombre') + '</div>' +
+                '<div class="history-meta">' + escapeHtml(formatDisplayDate(d.fecha) || 'Sin fecha') + ' • ' + escapeHtml(d.intervencion || 'Sin intervención') + '</div></div>' +
+                '<span class="status-pill ok">' + escapeHtml(d.destino_alta || 'En UCPA') + '</span>' +
+              '</div>' +
+              '<div class="history-item-actions">' +
+                '<span class="history-date-saved">Guardado: ' + escapeHtml(it.savedAt) + '</span>' +
+                '<div class="history-btns">' +
+                  '<button type="button" class="btn-sm load" data-action="load" data-id="' + escapeHtml(it.id) + '">Cargar</button>' +
+                  '<button type="button" class="btn-sm del" data-action="del" data-id="' + escapeHtml(it.id) + '">Borrar</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('historyList').addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const list = readHistory();
+        const idx = list.findIndex(function (x) { return String(x.id) === String(btn.getAttribute('data-id')); });
+        if (idx === -1) return;
+        if (btn.getAttribute('data-action') === 'load') {
+          activeCaseId = list[idx].id;
+          const d = list[idx].data || {};
+          allIds.forEach(function (id) { els[id].value = d[id] || ''; });
+          hemoRecords = Array.isArray(d.hemoRecords) ? d.hemoRecords : [];
+          medEntries = Array.isArray(d.medEntries) ? d.medEntries : [];
+          chkIncludeHemoTable.checked = d.includeHemoTable !== false;
+          chkIncludeHemoGraph.checked = d.includeHemoGraph !== false;
+          updateDuration();
+          updateAldreteBanner();
+          renderHemo();
+          renderMeds();
+          renderTemplate();
+          document.getElementById('panelHistory').classList.remove('desktop-open');
+          switchMobileTab('panelForm');
+          showToast('Caso cargado (se sobrescribirá al guardar)');
+        } else {
+          if (String(activeCaseId) === String(list[idx].id)) activeCaseId = null;
+          list.splice(idx, 1);
+          writeHistory(list);
+          showToast('Caso eliminado');
+        }
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', function () {
+        const list = readHistory();
+        const blob = new Blob([JSON.stringify({ app: 'UCPA v1', exportedAt: new Date().toISOString(), cases: list }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Respaldo_UCPA_' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showToast('Respaldo JSON exportado');
+      });
+
+      const jsonInput = document.getElementById('importJsonInput');
+      document.getElementById('btnImportJsonTrigger').addEventListener('click', function () { jsonInput.value = ''; jsonInput.click(); });
+      jsonInput.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = function (ev) {
+          try {
+            const p = JSON.parse(ev.target.result);
+            const inc = Array.isArray(p) ? p : (Array.isArray(p.cases) ? p.cases : null);
+            if (!inc) { showToast('JSON no válido'); return; }
+            const cur = readHistory();
+            inc.forEach(function (it) { if (it && it.data) cur.push({ id: it.id || (Date.now() + '_' + Math.random().toString(36).slice(2, 6)), savedAt: it.savedAt || '', data: it.data }); });
+            writeHistory(cur);
+            showToast('Historial importado');
+          } catch (err) { showToast('Error al leer JSON'); }
+        };
+        r.readAsText(file);
+      });
+
+      // Events
+      function switchMobileTab(tabId) {
+        document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tabId); });
+        document.querySelectorAll('.panel-view').forEach(function (p) { p.classList.toggle('active-mobile', p.id === tabId); });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      document.querySelectorAll('.tab-btn').forEach(function (b) { b.addEventListener('click', function () { switchMobileTab(b.getAttribute('data-tab')); }); });
+      document.getElementById('btnDesktopHistory').addEventListener('click', function () { renderHistory(); document.getElementById('panelHistory').classList.add('desktop-open'); });
+      document.getElementById('btnCloseDesktopHistory').addEventListener('click', function () { document.getElementById('panelHistory').classList.remove('desktop-open'); });
+      document.getElementById('historySearch').addEventListener('input', renderHistory);
+
+      document.querySelectorAll('.sec-nav-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = document.getElementById(btn.getAttribute('data-sec'));
+          if (!target) return;
+          document.querySelectorAll('.sec-nav-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      form.addEventListener('input', function (e) {
+        if (e.target.id === 't_ingreso' || e.target.id === 't_egreso') updateDuration();
+        if (e.target.id === 'medico_responsable' || e.target.id === 'registro_med') saveDoctor();
+        renderTemplate();
+      });
+      form.addEventListener('change', function (e) {
+        if (e.target.classList.contains('js-aldrete')) updateAldreteBanner();
+        renderTemplate();
+      });
+      chkIncludeHemoTable.addEventListener('change', renderTemplate);
+      chkIncludeHemoGraph.addEventListener('change', renderTemplate);
+
+      document.getElementById('btnHoy').addEventListener('click', function () { setTodayDate(); renderTemplate(); });
+      document.querySelectorAll('.js-now-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          const el = els[b.getAttribute('data-target')];
+          if (el) { el.value = getCurrentHHMM(); updateDuration(); renderTemplate(); }
+        });
+      });
+
+      document.getElementById('chipSinEventos').addEventListener('click', function () {
+        els.nvpo.value = 'No';
+        els.escalofrios.value = 'No';
+        els.eventos_detalle.value = 'Sin eventos adversos ni complicaciones durante la estancia en UCPA';
+        renderTemplate();
+        showToast('Marcado: Sin complicaciones');
+      });
+
+      document.getElementById('chipAltaStd').addEventListener('click', function () {
+        if (!els.t_egreso.value) els.t_egreso.value = getCurrentHHMM();
+        updateDuration();
+        if (!els.destino_alta.value) els.destino_alta.value = 'Sala de hospitalización';
+        if (!els.estado_alta.value.trim()) els.estado_alta.value = 'Estable hemodinámicamente, despierto, orientado, dolor controlado';
+        if (!els.indicaciones_alta.value.trim()) els.indicaciones_alta.value = 'Continuar vigilancia en sala, analgesia y fluidoterapia según indicación médica, avisar eventualidades.';
+        renderTemplate();
+        showToast('Alta estándar completada');
+      });
+
+      document.querySelectorAll('.js-copy-btn').forEach(function (b) { b.addEventListener('click', copyText); });
+      document.querySelectorAll('.js-download-btn').forEach(function (b) { b.addEventListener('click', downloadTxt); });
+      document.querySelectorAll('.js-save-btn').forEach(function (b) { b.addEventListener('click', saveCase); });
+
+      const modal = document.getElementById('newCaseModal');
+      document.getElementById('btnNewCase').addEventListener('click', function () { modal.classList.add('open'); });
+      document.getElementById('btnCancelNewCase').addEventListener('click', function () { modal.classList.remove('open'); });
+      document.getElementById('btnConfirmNewCase').addEventListener('click', function () {
+        const keep = document.getElementById('chkKeepDoc').checked;
+        const m = els.medico_responsable.value, r = els.registro_med.value;
+        form.reset();
+        hemoRecords = [];
+        medEntries = [];
+        activeCaseId = null;
+        setTodayDate();
+        document.getElementById('h_time').value = getCurrentHHMM();
+        if (keep) { els.medico_responsable.value = m; els.registro_med.value = r; }
+        updateDuration();
+        updateAldreteBanner();
+        renderHemo();
+        renderMeds();
+        renderTemplate();
+        modal.classList.remove('open');
+        switchMobileTab('panelForm');
+        showToast('Nuevo caso UCPA listo');
+      });
+
+      // Init
+      setTodayDate();
+      document.getElementById('h_time').value = getCurrentHHMM();
+      loadDoctor();
+      updateAldreteBanner();
+      renderHemo();
+      renderMeds();
+      renderHistory();
+      renderTemplate();
+window.pep={get:function(){const s={_id:activeCaseId,hemoRecords:hemoRecords,medEntries:medEntries,includeHemoTable:chkIncludeHemoTable.checked,includeHemoGraph:chkIncludeHemoGraph.checked};allIds.forEach(function(i){s[i]=els[i].value});return JSON.parse(JSON.stringify(s))},
+set:function(d){form.reset();if(d){allIds.forEach(function(i){els[i].value=d[i]||''})}d=d||{};activeCaseId=d._id||null;hemoRecords=d.hemoRecords||[];medEntries=d.medEntries||[];chkIncludeHemoTable.checked=d.includeHemoTable!==false;chkIncludeHemoGraph.checked=d.includeHemoGraph!==false;if(!d.fecha){setTodayDate();loadDoctor()}updateDuration();updateAldreteBanner();renderHemo();renderMeds();renderTemplate()},report:buildReportText};
+    })();
+  </script>
+</body>
+</html>

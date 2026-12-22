@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102a35"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><title>Perioperatorio</title>
+<style>*{box-sizing:border-box;margin:0}html,body{height:100%}body{display:flex;flex-direction:column;font:15px system-ui,sans-serif;background:#102a35;color:#fff;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;gap:6px;align-items:center;padding:8px 10px}header b{flex:1;font-size:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+button{font:inherit;font-weight:600;min-height:42px;border:0;border-radius:12px;padding:6px 12px;background:#ffffff1f;color:inherit;cursor:pointer}
+#strip{padding:6px 12px;font-size:13px;background:#1b3d4a}#strip.al{background:#9f2d20;font-weight:700}
+main{flex:1;position:relative;background:#f2f5f7}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}iframe.on{visibility:visible}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px 8px}nav .on{background:#fff;color:#102a35}
+dialog{width:min(94vw,460px);max-height:85vh;margin:auto;border:0;border-radius:18px;padding:14px;color:#102a35}dialog::backdrop{background:#0009}dialog h2{font-size:17px;margin-bottom:8px}dialog button{display:block;width:100%;text-align:left;background:#e8eef1;margin-top:8px}</style></head><body>
+<header><b id="who">Paciente nuevo</b><button id="bP">Pacientes</button><button id="bC">Copiar</button></header>
+<div id="strip"></div>
+<main><iframe src="preop.html" title="Preoperatorio" class="on"></iframe><iframe src="trans.html" title="Transoperatorio"></iframe><iframe src="ucpa.html" title="UCPA"></iframe></main>
+<nav><button class="on">Preop</button><button>Transop</button><button>UCPA</button></nav>
+<dialog id="dlg"><h2></h2><div></div><button>Cerrar</button></dialog>
+<script>
+const K=['preop','trans','ucpa'],F=[...document.querySelectorAll('iframe')],N=[...document.querySelectorAll('nav button')],$=i=>document.getElementById(i),dlg=$('dlg');
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+let cur=read('pep_cur',{id:String(Date.now()),auto:{}}),ready=false,warned=false,tab=0;
+const M=i=>F[i].contentWindow.pep,norm=s=>(s||'').trim().toLowerCase();
+function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){if(!warned){warned=true;alert('No se puede guardar: almacenamiento lleno. Exporte sus respaldos.')}return false}}
+function save(){if(!ready)return true;const d={};K.forEach((k,i)=>d[k]=M(i).get());cur.d=d;const all=read('pep_cases',{});
+ if(K.some(k=>norm(d[k].nombre))){all[cur.id]={name:d.preop.nombre||d.trans.nombre||d.ucpa.nombre,fecha:d.preop.fecha,d:d,auto:cur.auto};if(!write('pep_cases',all))return false}
+ return write('pep_cur',cur)}
+function put(i,map){const doc=F[i].contentDocument,a=cur.auto[K[i]]||(cur.auto[K[i]]={});
+ for(const id in map){const el=doc.getElementById(id),v=map[id];if(!el||!v||el.value===v||(el.value&&el.value!==a[id]))continue;el.value=v;if(el.value!==v)continue;a[id]=v;['input','change'].forEach(n=>el.dispatchEvent(new Event(n,{bubbles:true})))}}
+const same=(a,b)=>!norm(b.nombre)||norm(a.nombre)===norm(b.nombre);
+function sync(){if(!ready)return;const P=M(0).get();let T=M(1).get();const U=M(2).get();
+ const base=x=>({nombre:x.nombre,edad:x.edad,sexo:x.sexo,peso:x.peso,asa:x.asa&&(x.asa_e?x.asa+'-E':x.asa),intervencion:x.intervencion});
+ if(norm(P.nombre)){if(same(P,T)){put(1,Object.assign(base(P),{dx_preop:P.diagnostico,caracter:P.caracter,anestesiologo_actuante:P.anestesiologo,registro_med:P.registro}));T=M(1).get()}
+  if(same(P,U))put(2,Object.assign(base(P),{medico_responsable:P.anestesiologo,registro_med:P.registro}))}
+ if(norm(T.nombre)&&same(T,M(2).get()))put(2,{nombre:T.nombre,edad:T.edad,sexo:T.sexo,peso:T.peso,asa:T.asa,intervencion:T.intervencion,quirofano_origen:T.quirofano,estado_ingreso:T.estado_egreso,tecnica_anestesica:{general:'Anestesia General',regional:'Anestesia Regional (Neuroaxial)',combinada:'Combinada (General + Regional)'}[T.tipo_anestesia]})}
+function strip(){if(!ready)return;const d=K.map((k,i)=>M(i).get()),P=d[0],n=d.map(x=>norm(x.nombre)).filter(Boolean),bad=new Set(n).size>1;
+ $('who').textContent=P.nombre||d[1].nombre||d[2].nombre||'Paciente nuevo';
+ const al=P.alergias&&!/^(no\b|niega|ninguna|sin\b)/i.test(P.alergias.trim());
+ $('strip').className=al||bad?'al':'';
+ $('strip').textContent=(bad?'⚠ Los nombres no coinciden entre fases. ':'')+'Alergias: '+(P.alergias||'sin consignar')+' | GS: '+(P.grupo_sanguineo||'?')+' | '+(P.asa?P.asa+(P.asa_e?'-E':''):'ASA ?')+' | Vía aérea: '+(P.via_aerea_pred||'sin consignar')+(P.ta?' | TA basal '+P.ta:'')}
+function show(i){sync();tab=i;F.forEach((f,j)=>f.classList.toggle('on',i===j));N.forEach((b,j)=>b.classList.toggle('on',i===j));strip();save()}
+N.forEach((b,i)=>b.onclick=()=>show(i));
+function copy(text){const fb=()=>{const t=document.createElement('textarea');t.value=text;dlg.appendChild(t);t.select();const ok=document.execCommand('copy');if(ok)t.remove();alert(ok?'Copiado':'Copie el texto seleccionado')};
+ navigator.clipboard?navigator.clipboard.writeText(text).then(()=>alert('Copiado'),fb):fb()}
+function open(title,items){dlg.querySelector('h2').textContent=title;const box=dlg.querySelector('div');box.textContent='';items.forEach(([l,fn])=>{const b=document.createElement('button');b.textContent=l;b.onclick=fn;box.appendChild(b)});if(!dlg.open)dlg.showModal()}
+dlg.lastElementChild.onclick=()=>dlg.close();
+$('bC').onclick=()=>{if(!ready)return;const parts=M(tab).report().split(/\n\s*\n/).filter(x=>x.trim());if(parts.length>1&&!parts[0].trim().includes('\n'))parts.splice(0,2,parts[0]+'\n\n'+parts[1]);
+ const full=()=>K.map((k,i)=>norm(M(i).get().nombre)?M(i).report():'').filter(Boolean).join('\n\n==============================\n\n');
+ open('Copiar',[['Expediente completo (3 fases)',()=>{const n=new Set(K.map((k,i)=>norm(M(i).get().nombre)).filter(Boolean));if(n.size>1)return alert('Los nombres no coinciden entre fases. Corríjalos antes de copiar el expediente.');copy(full()||M(tab).report())}],['Informe de esta fase',()=>copy(M(tab).report())],...parts.map(s=>{const l=s.trim().split('\n');return['Sección: '+(l[0].length<70?l[0]:l[0].slice(0,67)+'…'),()=>copy(s.trim())]})])};
+function load(c){cur=c;K.forEach((k,i)=>M(i).set(c.d?c.d[k]:null));dlg.close();show(0)}
+$('bP').onclick=()=>{if(!ready||!save())return;const all=read('pep_cases',{});open('Pacientes',[['+ Nuevo paciente',()=>{if(!K.some(k=>norm(cur.d[k].nombre))&&!confirm('Sin nombre no se archiva. ¿Limpiar de todos modos?'))return;load({id:String(Date.now()),auto:{}})}],...Object.keys(all).sort().reverse().map(id=>[all[id].name+' · '+(all[id].fecha||'')+(id===cur.id?' (actual)':''),()=>load({id:id,auto:all[id].auto||{},d:all[id].d})])])};
+addEventListener('load',()=>{if(!F.every((f,i)=>M(i))){$('strip').textContent='Abra la aplicación desde una dirección web (HTTPS), no como archivo.';return}
+ if(cur.d)K.forEach((k,i)=>M(i).set(cur.d[k]));ready=true;let t;F.forEach(f=>['input','change','click'].forEach(n=>f.contentDocument.addEventListener(n,()=>{clearTimeout(t);t=setTimeout(()=>{strip();save()},300)})));show(0)});
+addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>

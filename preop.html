@@ -1,0 +1,2820 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f627a" />
+  <title>Consulta de Valoración Preanestésica</title>
+  <style>
+    /* =========================================================================
+       1. VARIABLES & RESET (100% OFFLINE, ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    :root {
+      --bg-app: #eef3f7;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #e2e8f0;
+      --primary: #0f627a;
+      --primary-hover: #0a495c;
+      --primary-light: #e6f3f7;
+      --primary-border: #bae0ec;
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-color: #cbd5e1;
+      --border-light: #e2e8f0;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-border: #6ee7b7;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --warning-border: #fcd34d;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* =========================================================================
+       2. HEADER & MOBILE NAVIGATION TABS
+       ========================================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-top {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background-color: var(--primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text { min-width: 0; }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-header {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .btn-header:hover { background-color: var(--bg-subtle); }
+
+    .btn-header.btn-new {
+      background-color: var(--primary-light);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .btn-header.btn-new:hover { background-color: #d5ebf2; }
+    .btn-desktop-history { display: none; }
+
+    .badge-count {
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .mobile-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--border-light);
+      background-color: var(--bg-subtle);
+    }
+
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 46px;
+      padding: 8px 4px;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background-color: var(--bg-surface);
+    }
+
+    /* =========================================================================
+       3. MAIN LAYOUT & PANELS
+       ========================================================================= */
+    .workspace {
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 12px 94px 12px;
+    }
+
+    .panel-view {
+      display: none;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .panel-view.active-mobile { display: block; }
+
+    /* =========================================================================
+       4. FORM CARDS & RESPONSIVE GRIDS
+       ========================================================================= */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .step-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chips-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 38px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      background-color: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover { background-color: #d2eaf1; }
+    .chip-btn:active { transform: scale(0.98); }
+
+    .chip-btn.chip-blood {
+      min-width: 48px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+    }
+
+    .chip-btn.chip-blood.selected {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .grid-2, .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 481px) {
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .span-2 { grid-column: span 2; }
+      .span-3 { grid-column: span 3; }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .field-hint {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background-color: var(--primary-light);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .field-hint.warn { color: var(--warning); background-color: var(--warning-bg); }
+    .field-hint.danger { color: var(--danger); background-color: var(--danger-bg); }
+    .field-hint.ok { color: var(--success); background-color: var(--success-bg); }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      min-height: 46px;
+      padding: 9px 12px;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      color: var(--text-main);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 98, 122, 0.15);
+    }
+
+    input.auto-calc {
+      background-color: var(--bg-subtle);
+      font-weight: 600;
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .input-with-btn {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .input-with-btn input { flex: 1 1 auto; min-width: 0; }
+
+    .btn-inline {
+      min-height: 46px;
+      padding: 0 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--primary);
+      background-color: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sub-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sub-box-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+    }
+
+    /* =========================================================================
+       5. APTITUDE SELECTOR CARDS
+       ========================================================================= */
+    .aptitud-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 540px) {
+      .aptitud-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .aptitud-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 10px 12px;
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .aptitud-option input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      min-height: auto;
+      margin: 0;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .aptitud-option span { font-size: 14px; font-weight: 600; color: var(--text-main); }
+    .aptitud-option.selected-ok { border-color: var(--success); background-color: var(--success-bg); }
+    .aptitud-option.selected-ok span { color: #065f46; }
+    .aptitud-option.selected-no { border-color: var(--danger); background-color: var(--danger-bg); }
+    .aptitud-option.selected-no span { color: #991b1b; }
+    .aptitud-option.selected-pending { border-color: var(--warning); background-color: var(--warning-bg); }
+    .aptitud-option.selected-pending span { color: #92400e; }
+
+    .no-aprobado-box {
+      border: 1px solid var(--border-light);
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .no-aprobado-box.visible { display: flex; }
+    .no-aprobado-box.highlighted-danger { border: 2px solid var(--danger); background-color: var(--danger-bg); }
+    .no-aprobado-box.highlighted-warn { border: 2px solid var(--warning); background-color: var(--warning-bg); }
+    .no-aprobado-alert { font-size: 12px; font-weight: 700; }
+    .no-aprobado-box.highlighted-danger .no-aprobado-alert { color: var(--danger); }
+    .no-aprobado-box.highlighted-warn .no-aprobado-alert { color: var(--warning); }
+
+    /* =========================================================================
+       6. LIVE PREVIEW PANEL & MONOSPACE OUTPUT
+       ========================================================================= */
+    .preview-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .preview-header {
+      background-color: #1e293b;
+      color: #ffffff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .preview-header h2 {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-pill {
+      font-size: 11px;
+      font-weight: 600;
+      background-color: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .preview-desktop-actions { display: none; }
+
+    .preview-body {
+      padding: 10px;
+      background-color: #0f172a;
+    }
+
+    textarea#outputText {
+      width: 100%;
+      min-width: 0;
+      height: calc(100vh - 235px);
+      min-height: 400px;
+      background-color: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-y: auto;
+      resize: vertical;
+    }
+
+    /* =========================================================================
+       7. HISTORY PANEL & JSON BACKUP
+       ========================================================================= */
+    .history-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .history-toolbar {
+      padding: 12px 14px;
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-io-row, .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-chip {
+      min-height: 34px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .backup-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .history-list {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-empty {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .history-item {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      background-color: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .history-name { font-size: 15px; font-weight: 700; color: var(--text-main); }
+    .history-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-pill.ok { background-color: var(--success-bg); color: #065f46; border: 1px solid var(--success-border); }
+    .status-pill.no { background-color: var(--danger-bg); color: #991b1b; border: 1px solid var(--danger-border); }
+    .status-pill.pend { background-color: var(--bg-muted); color: var(--text-secondary); }
+
+    .history-item-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border-light);
+      padding-top: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .history-date-saved { font-size: 11px; color: var(--text-muted); }
+    .history-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .btn-sm {
+      min-height: 40px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-sm.load { background-color: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .btn-sm.del { color: var(--danger); border-color: var(--danger-border); background-color: var(--danger-bg); }
+
+    /* =========================================================================
+       8. MOBILE STICKY BOTTOM ACTION BAR (<900px)
+       ========================================================================= */
+    .mobile-bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 46px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius-sm);
+      color: #ffffff;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .action-btn[hidden] { display: none; }
+    .action-btn:active { transform: scale(0.98); }
+    .btn-copy { background-color: var(--primary); }
+    .btn-copy:hover { background-color: var(--primary-hover); }
+    .btn-summary { background-color: #0369a1; }
+    .btn-download { background-color: #1e293b; }
+    .btn-share { background-color: #475569; }
+    .btn-save { background-color: var(--success); }
+
+    /* =========================================================================
+       9. DESKTOP RESPONSIVE LAYOUT (>=900px)
+       ========================================================================= */
+    @media (min-width: 900px) {
+      .brand-sub { display: block; }
+      .mobile-tabs, .mobile-bottom-bar, .step-nav { display: none; }
+      .btn-desktop-history { display: inline-flex; }
+
+      .workspace {
+        padding: 20px 24px 40px 24px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+
+      #panelForm, #panelPreview { display: block !important; }
+      #panelPreview { position: sticky; top: 76px; }
+
+      .preview-desktop-actions {
+        display: grid;
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 8px;
+        padding: 10px;
+        background-color: var(--bg-subtle);
+        border-bottom: 1px solid var(--border-light);
+      }
+
+      textarea#outputText {
+        height: calc(100vh - 245px);
+        min-height: 480px;
+      }
+
+      #panelHistory {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background-color: rgba(15, 23, 42, 0.5);
+        justify-content: flex-end;
+      }
+
+      #panelHistory.desktop-open { display: flex; }
+
+      #panelHistory .history-card {
+        width: 100%;
+        max-width: 480px;
+        height: 100%;
+        border-radius: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      #panelHistory .history-list { flex: 1; overflow-y: auto; }
+      .card { scroll-margin-top: 84px; }
+    }
+
+    /* =========================================================================
+       10. MODAL, TOAST, MEJORAS & PRINT
+       ========================================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background-color: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-md);
+      max-width: 380px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-title { font-size: 17px; font-weight: 700; color: var(--text-main); }
+    .modal-desc { font-size: 14px; color: var(--text-secondary); }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .checkbox-row input { width: 18px; height: 18px; min-height: auto; accent-color: var(--primary); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    .toast {
+      position: fixed;
+      bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 80;
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      max-width: 94vw;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+    .toast-undo {
+      background: #f59e0b;
+      color: #0f172a;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (min-width: 900px) {
+      .toast { bottom: 24px; left: auto; right: 24px; transform: translateY(20px); }
+      .toast.show { transform: translateY(0); }
+    }
+
+    [hidden] { display: none !important; }
+    .card { scroll-margin-top: 172px; }
+
+    .card-title-wrap {
+      cursor: pointer;
+      flex: 1 1 auto;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .card-progress {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background-color: var(--bg-muted);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .card-progress.complete { color: #065f46; background-color: var(--success-bg); }
+    .card-chevron { font-size: 14px; color: var(--text-muted); transition: transform 0.15s; }
+    .card.collapsed .card-chevron { transform: rotate(-90deg); }
+    .card.collapsed .card-body { display: none; }
+    .card.collapsed .card-header { border-bottom: none; }
+
+    .step-nav {
+      display: flex;
+      gap: 8px;
+      padding: 6px 10px;
+      overflow-x: auto;
+      border-top: 1px solid var(--border-light);
+      background-color: var(--bg-surface);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .step-dot {
+      flex: 0 0 auto;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .step-dot.partial { border-color: var(--primary); color: var(--primary); }
+    .step-dot.complete { border-color: var(--success); background-color: var(--success); color: #ffffff; }
+    .app-header.hide-steps .step-nav { display: none; }
+
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .qchip {
+      min-height: 34px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .qchip.on { background-color: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .asa-hint { font-size: 12px; color: var(--text-muted); min-height: 16px; }
+    .inline-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      min-height: 36px;
+      cursor: pointer;
+    }
+    .inline-check input { width: 18px; height: 18px; min-height: auto; accent-color: var(--primary); }
+
+    .edit-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background-color: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .alert-banner {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px;
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .alert-block { border-radius: var(--radius-sm); padding: 8px 10px; font-size: 13px; line-height: 1.4; }
+    .alert-block.missing { background-color: var(--warning-bg); border: 1px solid var(--warning-border); color: #92400e; }
+    .alert-block.review { background-color: var(--danger-bg); border: 1px solid var(--danger-border); color: #991b1b; }
+    .alert-note { font-size: 11px; color: var(--text-muted); }
+
+    .opts {
+      padding: 8px 10px;
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      font-size: 13px;
+    }
+
+    .opts summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-secondary);
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+    }
+
+    .opts .checkbox-row { margin-top: 6px; }
+    .badge-count.warn { background-color: var(--warning); }
+
+    @media (max-width: 899px) {
+      .workspace { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+    }
+
+    @media print {
+      body { background: #fff; color: #000; }
+      .app-header, #panelForm, .preview-header, .preview-desktop-actions, .alert-banner, .opts, .mobile-bottom-bar, .toast, #newPatientModal { display: none !important; }
+      .workspace { display: block; padding: 0; max-width: 100%; }
+      #panelPreview, .preview-card, .preview-body { display: block !important; border: none; box-shadow: none; background: #fff; padding: 0; }
+      textarea#outputText { height: auto; min-height: 0; border: none; background: #fff; color: #000; font-size: 11.5pt; padding: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+<style>:root{--primary:#0b6477;--primary-hover:#0b6477;--primary-light:#e5f3f5;--primary-border:#b9dde3;--bg-app:#f2f5f7;--radius-sm:12px;--radius-md:18px}.card{box-shadow:none}.card-header{background:var(--primary-light)}input,select,textarea{border-radius:12px}button:focus-visible{outline:3px solid #0b6477}</style></head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/>
+            <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/>
+            <circle cx="20" cy="10" r="2"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">Consulta de Valoración Preanestésica</div>
+          <div class="brand-sub">100% offline • Otras pruebas complementarias • TC coagulación • .txt &amp; JSON</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btnDesktopHistory" class="btn-header btn-desktop-history">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Historial</span>
+          <span id="desktopHistoryBadge" class="badge-count">0</span>
+        </button>
+
+        <button type="button" id="btnNewPatient" class="btn-header btn-new">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Nuevo Paciente</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MOBILE TABS (<900px) -->
+    <nav class="mobile-tabs" role="tablist" aria-label="Vistas principales">
+      <button type="button" class="tab-btn active" data-tab="panelForm" role="tab" aria-selected="true">Formulario</button>
+      <button type="button" class="tab-btn" data-tab="panelPreview" role="tab" aria-selected="false">
+        Vista Previa <span id="previewBadge" class="badge-count warn" hidden>0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="panelHistory" role="tab" aria-selected="false">
+        Historial <span id="mobileHistoryBadge" class="badge-count">0</span>
+      </button>
+    </nav>
+    <div class="step-nav" id="stepNav" aria-label="Ir a una sección"></div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace">
+
+    <!-- PANEL 1: FORMULARIO CLINICO -->
+    <section id="panelForm" class="panel-view active-mobile">
+      <form id="clinicalForm" class="form-stack" autocomplete="off">
+
+        <div id="editBanner" class="edit-banner" hidden>
+          <span>Editando un registro guardado</span>
+          <button type="button" id="btnSaveAsNew" class="btn-sm">Guardar como nuevo</button>
+        </div>
+
+        <!-- 1. IDENTIFICACION Y CIRUGIA -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">1</span>
+              <h2 class="card-title">Datos del Paciente e Intervención</h2>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="fecha">Fecha</label>
+                <div class="input-with-btn">
+                  <input type="date" id="fecha" />
+                  <button type="button" id="btnHoy" class="btn-inline">Hoy</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="nombre">Nombre y apellidos</label>
+                <input type="text" id="nombre" placeholder="Ej. María González Pérez" />
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="field-group">
+                <label class="field-label" for="edad">Edad (años)</label>
+                <input type="number" id="edad" inputmode="numeric" min="0" max="130" placeholder="Ej. 48" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="sexo">Sexo</label>
+                <select id="sexo">
+                  <option value="">Seleccionar...</option>
+                  <option value="M">M</option>
+                  <option value="F">F</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="peso">Peso (kg)</label>
+                <input type="number" id="peso" inputmode="decimal" step="0.1" min="0" placeholder="Ej. 72.5" />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="talla">Talla (m o cm)</label>
+                <input type="number" id="talla" inputmode="decimal" step="0.01" min="0" placeholder="Ej. 1.68 o 168" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="imc">
+                  <span>IMC (kg/m²)</span>
+                  <span id="imcCategoryTag" class="field-hint" style="display:none;">Auto</span>
+                </label>
+                <input type="text" id="imc" class="auto-calc" placeholder="Cálculo automático" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="diagnostico">Diagnóstico preoperatorio</label>
+              <input type="text" id="diagnostico" placeholder="Ej. Fractura de cadera derecha" />
+            </div>
+
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="intervencion">Intervención propuesta</label>
+                <input type="text" id="intervencion" placeholder="Ej. Osteosíntesis / Artroplastia" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="caracter">Carácter</label>
+                <select id="caracter">
+                  <option value="">Seleccionar...</option>
+                  <option value="Electiva">Electiva</option>
+                  <option value="Urgencia">Urgencia</option>
+                  <option value="Emergencia">Emergencia</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. ANTECEDENTES PERSONALES Y ANESTESICOS -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">2</span>
+              <h2 class="card-title">Antecedentes Personales y Anestésicos</h2>
+            </div>
+            <div class="chips-bar">
+              <button type="button" id="chipNoRefiere" class="chip-btn">+ No refiere en vacíos</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="patologicos">Patológicos</label>
+                <input type="text" id="patologicos" placeholder="HTA, DM2, Asma, No refiere..." />
+                <div class="quick-chips">
+                  <button type="button" class="qchip" data-target="patologicos" data-sep=", " data-value="HTA">HTA</button>
+                  <button type="button" class="qchip" data-target="patologicos" data-sep=", " data-value="DM2">DM2</button>
+                  <button type="button" class="qchip" data-target="patologicos" data-sep=", " data-value="Asma">Asma</button>
+                  <button type="button" class="qchip" data-target="patologicos" data-sep=", " data-value="EPOC">EPOC</button>
+                  <button type="button" class="qchip" data-target="patologicos" data-sep=", " data-value="Cardiopatía isquémica">Cardiopatía isquémica</button>
+                  <button type="button" class="qchip" data-target="patologicos" data-sep=", " data-value="ERC">ERC</button>
+                  <button type="button" class="qchip" data-target="patologicos" data-sep=", " data-value="Hipotiroidismo">Hipotiroidismo</button>
+                  <button type="button" class="qchip" data-target="patologicos" data-sep=", " data-value="No refiere">No refiere</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="tratamiento">Tratamiento habitual</label>
+                <input type="text" id="tratamiento" placeholder="Fármacos, dosis o No refiere" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="alergias">Alergias (med./alim./látex)</label>
+                <input type="text" id="alergias" placeholder="No refiere / Penicilina..." />
+                <div class="quick-chips">
+                  <button type="button" class="qchip" data-target="alergias" data-sep=", " data-value="No refiere">No refiere</button>
+                  <button type="button" class="qchip" data-target="alergias" data-sep=", " data-value="Penicilina">Penicilina</button>
+                  <button type="button" class="qchip" data-target="alergias" data-sep=", " data-value="AINE">AINE</button>
+                  <button type="button" class="qchip" data-target="alergias" data-sep=", " data-value="Látex">Látex</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="habitos">Hábitos tóxicos</label>
+                <input type="text" id="habitos" placeholder="Tabaco, alcohol, No refiere..." />
+                <div class="quick-chips">
+                  <button type="button" class="qchip" data-target="habitos" data-sep=", " data-value="Tabaquismo">Tabaquismo</button>
+                  <button type="button" class="qchip" data-target="habitos" data-sep=", " data-value="Alcohol">Alcohol</button>
+                  <button type="button" class="qchip" data-target="habitos" data-sep=", " data-value="No refiere">No refiere</button>
+                </div>
+              </div>
+
+              <div class="field-group span-2">
+                <label class="field-label" for="quirurgicos">Quirúrgicos y anestésicos previos</label>
+                <input type="text" id="quirurgicos" placeholder="Cirugías previas, anestesia, complicaciones..." />
+                <div class="quick-chips">
+                  <button type="button" class="qchip" data-target="quirurgicos" data-sep=", " data-value="Sin cirugías previas">Sin cirugías previas</button>
+                  <button type="button" class="qchip" data-target="quirurgicos" data-sep=", " data-value="Anestesia previa sin complicaciones">Anestesia previa sin complicaciones</button>
+                </div>
+              </div>
+
+              <div class="field-group span-2" id="embarazoWrap" hidden>
+                <label class="field-label" for="embarazo">Embarazo / FUM (si aplica)</label>
+                <input type="text" id="embarazo" placeholder="No / Sí, semanas de gestación / FUM..." />
+              </div>
+
+              <div class="field-group span-2">
+                <label class="field-label" for="familiares">Antecedentes familiares de interés anestésico</label>
+                <input type="text" id="familiares" placeholder="Hipertermia maligna, déficit colinesterasa, No refiere..." />
+                <div class="quick-chips">
+                  <button type="button" class="qchip" data-target="familiares" data-sep=", " data-value="No refiere">No refiere</button>
+                  <button type="button" class="qchip" data-target="familiares" data-sep=", " data-value="Hipertermia maligna">Hipertermia maligna</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. EXAMEN FISICO Y VIA AEREA -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">3</span>
+              <h2 class="card-title">Examen Físico y Vía Aérea</h2>
+            </div>
+            <div class="chips-bar">
+              <button type="button" id="chipNormalFisico" class="chip-btn">+ Normal / Conservado</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="estado_general">Estado general</label>
+                <input type="text" id="estado_general" placeholder="Consciente, orientado, hidratado..." />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="cardiopulmonar">Cardiopulmonar</label>
+                <input type="text" id="cardiopulmonar" placeholder="RCR sin soplos, MV normal..." />
+              </div>
+            </div>
+
+            <div class="sub-box">
+              <div class="sub-box-title">
+                Signos Vitales <span id="pamHint" class="field-hint" style="display:none; margin-left:6px;">PAM auto</span>
+              </div>
+              <div class="grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="ta">TA (mmHg)</label>
+                  <input type="text" id="ta" placeholder="120/80" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="fc">FC (lpm)</label>
+                  <input type="number" id="fc" inputmode="numeric" placeholder="76" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="fr">FR (rpm)</label>
+                  <input type="number" id="fr" inputmode="numeric" placeholder="16" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="spo2">SpO2 (%)</label>
+                  <input type="number" id="spo2" inputmode="numeric" min="0" max="100" placeholder="99" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="temp">Temperatura (°C)</label>
+                  <input type="text" id="temp" inputmode="decimal" placeholder="36.5" />
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-box">
+              <div class="sub-box-title">Evaluación de Vía Aérea</div>
+              <div class="grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="mallampati">Mallampati</label>
+                  <select id="mallampati">
+                    <option value="">Seleccionar...</option>
+                    <option value="I">I</option>
+                    <option value="II">II</option>
+                    <option value="III">III</option>
+                    <option value="IV">IV</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="apertura">Apertura bucal</label>
+                  <input type="text" id="apertura" placeholder="> 3 cm" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="dtm">Distancia tiromentoniana</label>
+                  <input type="text" id="dtm" placeholder="> 6.5 cm" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="cervical">Movilidad cervical</label>
+                  <input type="text" id="cervical" placeholder="Conservada" />
+                </div>
+                <div class="field-group span-2">
+                  <label class="field-label" for="dentadura">Dentadura</label>
+                  <input type="text" id="dentadura" placeholder="Completa, sin piezas móviles..." />
+                </div>
+                <div class="field-group span-2">
+                  <label class="field-label" for="via_aerea_pred">Predicción de vía aérea</label>
+                  <select id="via_aerea_pred">
+                    <option value="">Seleccionar...</option>
+                    <option value="Sin predictores de dificultad">Sin predictores de dificultad</option>
+                    <option value="Posible dificultad">Posible dificultad</option>
+                    <option value="Dificultad prevista">Dificultad prevista</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="accesos">Accesos venosos periféricos</label>
+              <input type="text" id="accesos" placeholder="Visibles y palpables en ambos MMSS..." />
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. COMPLEMENTARIOS Y ESTUDIOS PREOPERATORIOS -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">4</span>
+              <h2 class="card-title">Complementarios y Estudios Preoperatorios</h2>
+            </div>
+          </div>
+          <div class="card-body">
+
+            <div class="sub-box">
+              <div class="sub-box-title">Grupo sanguíneo y Rh</div>
+              <div class="chips-bar" id="bloodGroupChips" role="group" aria-label="Selector rápido de grupo sanguíneo y Rh">
+                <button type="button" class="chip-btn chip-blood" data-blood="O+">O+</button>
+                <button type="button" class="chip-btn chip-blood" data-blood="O-">O-</button>
+                <button type="button" class="chip-btn chip-blood" data-blood="A+">A+</button>
+                <button type="button" class="chip-btn chip-blood" data-blood="A-">A-</button>
+                <button type="button" class="chip-btn chip-blood" data-blood="B+">B+</button>
+                <button type="button" class="chip-btn chip-blood" data-blood="B-">B-</button>
+                <button type="button" class="chip-btn chip-blood" data-blood="AB+">AB+</button>
+                <button type="button" class="chip-btn chip-blood" data-blood="AB-">AB-</button>
+                <button type="button" class="chip-btn chip-blood" data-blood="Pendiente">Pendiente</button>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="grupo_sanguineo">Valor (editable o texto libre)</label>
+                <input type="text" id="grupo_sanguineo" placeholder="Ej. O+ / A- / Pendiente..." />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="hb">Hb (g/dL)</label>
+                <input type="text" id="hb" inputmode="decimal" placeholder="13.5" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="hto">Hto (%)</label>
+                <input type="text" id="hto" inputmode="decimal" placeholder="41" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="plaquetas">Plaquetas (x10⁹/L)</label>
+                <input type="text" id="plaquetas" inputmode="decimal" placeholder="250" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="leucocitos">Leucocitos (x10⁹/L)</label>
+                <input type="text" id="leucocitos" inputmode="decimal" placeholder="7.5" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="glucemia">Glucemia (mmol/L)</label>
+                <input type="text" id="glucemia" inputmode="decimal" placeholder="5.2" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="creatinina">Creatinina (umol/L)</label>
+                <input type="text" id="creatinina" inputmode="decimal" placeholder="78" />
+              </div>
+              <div class="field-group span-2">
+                <label class="field-label" for="otros_lab">Otros laboratorios</label>
+                <input type="text" id="otros_lab" placeholder="Ionograma, perfil hepático, gasometría..." />
+              </div>
+            </div>
+
+            <div class="sub-box">
+              <div class="sub-box-title">Coagulograma</div>
+              <div class="grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="tp">TP (s)</label>
+                  <input type="text" id="tp" inputmode="decimal" placeholder="12.5" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="inr">INR</label>
+                  <input type="text" id="inr" inputmode="decimal" placeholder="1.05" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="tpta">TPTa (s)</label>
+                  <input type="text" id="tpta" inputmode="decimal" placeholder="29" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="tc">Tiempo de coagulación (min)</label>
+                  <input type="text" id="tc" inputmode="decimal" placeholder="Ej. 7 min o normal" />
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="ecg">ECG</label>
+                <input type="text" id="ecg" placeholder="Ritmo sinusal, sin alteraciones..." />
+                <div class="quick-chips">
+                  <button type="button" class="qchip" data-target="ecg" data-sep=", " data-value="Ritmo sinusal sin alteraciones">Ritmo sinusal sin alteraciones</button>
+                  <button type="button" class="qchip" data-target="ecg" data-sep=", " data-value="Pendiente">Pendiente</button>
+                  <button type="button" class="qchip" data-target="ecg" data-sep=", " data-value="No indicado">No indicado</button>
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="rx">Rx de tórax</label>
+                <input type="text" id="rx" placeholder="Normal / Sin alteraciones pleuropulmonares" />
+                <div class="quick-chips">
+                  <button type="button" class="qchip" data-target="rx" data-sep=", " data-value="Normal">Normal</button>
+                  <button type="button" class="qchip" data-target="rx" data-sep=", " data-value="Pendiente">Pendiente</button>
+                  <button type="button" class="qchip" data-target="rx" data-sep=", " data-value="No indicado">No indicado</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="pruebas_especiales">Otras pruebas complementarias</label>
+              <textarea id="pruebas_especiales" rows="2" placeholder="Ecocardiograma, espirometría, HbA1c, TSH/T4L, troponinas, BNP, dímero D, polisomnografía..."></textarea>
+              <div class="quick-chips">
+                <button type="button" class="qchip" data-target="pruebas_especiales" data-sep=", " data-value="Ecocardiograma">Ecocardiograma</button>
+                <button type="button" class="qchip" data-target="pruebas_especiales" data-sep=", " data-value="HbA1c">HbA1c</button>
+                <button type="button" class="qchip" data-target="pruebas_especiales" data-sep=", " data-value="TSH/T4L">TSH/T4L</button>
+                <button type="button" class="qchip" data-target="pruebas_especiales" data-sep=", " data-value="Espirometría">Espirometría</button>
+                <button type="button" class="qchip" data-target="pruebas_especiales" data-sep=", " data-value="Gasometría arterial">Gasometría arterial</button>
+                <button type="button" class="qchip" data-target="pruebas_especiales" data-sep=", " data-value="Holter ECG">Holter ECG</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. ESTRATIFICACION DE RIESGO Y CONDUCTA ANESTESICA -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">5</span>
+              <h2 class="card-title">Estratificación de Riesgo y Conducta</h2>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="asa">Clasificación ASA</label>
+                <select id="asa">
+                  <option value="">Seleccionar...</option>
+                  <option value="ASA I">ASA I</option>
+                  <option value="ASA II">ASA II</option>
+                  <option value="ASA III">ASA III</option>
+                  <option value="ASA IV">ASA IV</option>
+                  <option value="ASA V">ASA V</option>
+                  <option value="ASA VI">ASA VI</option>
+                </select>
+                <div id="asaHint" class="asa-hint"></div>
+                <label class="inline-check"><input type="checkbox" id="asa_e" /><span>Sufijo E (urgencia/emergencia)</span></label>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="riesgo">Riesgo quirúrgico</label>
+                <select id="riesgo">
+                  <option value="">Seleccionar...</option>
+                  <option value="Bajo">Bajo</option>
+                  <option value="Moderado">Moderado</option>
+                  <option value="Alto">Alto</option>
+                </select>
+              </div>
+
+              <div class="field-group span-2">
+                <label class="field-label" for="metabolico">Capacidad funcional</label>
+                <select id="metabolico">
+                  <option value="">Seleccionar...</option>
+                  <option value="≥ 4 METs">≥ 4 METs</option>
+                  <option value="< 4 METs">&lt; 4 METs</option>
+                  <option value="No valorable">No valorable</option>
+                </select>
+              </div>
+
+              <div class="field-group span-2">
+                <label class="field-label" for="tecnica">Técnica anestésica propuesta</label>
+                <input type="text" id="tecnica" placeholder="Ej. Anestesia general orotraqueal / Regional espinal..." />
+                <div class="quick-chips">
+                  <button type="button" class="qchip" data-target="tecnica" data-sep=" + " data-value="Anestesia general orotraqueal">Anestesia general orotraqueal</button>
+                  <button type="button" class="qchip" data-target="tecnica" data-sep=" + " data-value="Anestesia raquídea">Anestesia raquídea</button>
+                  <button type="button" class="qchip" data-target="tecnica" data-sep=" + " data-value="Anestesia peridural">Anestesia peridural</button>
+                  <button type="button" class="qchip" data-target="tecnica" data-sep=" + " data-value="Bloqueo regional">Bloqueo regional</button>
+                  <button type="button" class="qchip" data-target="tecnica" data-sep=" + " data-value="Sedación">Sedación</button>
+                </div>
+              </div>
+
+              <div class="field-group span-2">
+                <label class="field-label" for="observaciones">Observaciones / plan adicional</label>
+                <textarea id="observaciones" rows="2" placeholder="Analgesia posoperatoria, UCI, consideraciones especiales..."></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. CONCLUSION DE APTITUD QUIRURGICA -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">6</span>
+              <h2 class="card-title">Conclusión de Aptitud Quirúrgica</h2>
+            </div>
+            <div class="chips-bar">
+              <button type="button" id="chipLimpiarAptitud" class="chip-btn">Desmarcar</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="aptitud-grid" id="aptitudGroup">
+              <label class="aptitud-option" id="optAprobado">
+                <input type="radio" name="aptitud" value="aprobado" />
+                <span>Aprobado para cirugía</span>
+              </label>
+              <label class="aptitud-option" id="optNoAprobado">
+                <input type="radio" name="aptitud" value="no_aprobado" />
+                <span>NO aprobado para cirugía</span>
+              </label>
+              <label class="aptitud-option" id="optPendiente">
+                <input type="radio" name="aptitud" value="pendiente" />
+                <span>Pendiente / Diferido</span>
+              </label>
+            </div>
+
+            <div id="noAprobadoBox" class="no-aprobado-box">
+              <div id="noAprobadoAlertText" class="no-aprobado-alert">⚠ Especifique causa e indicaciones a cumplir</div>
+              <div class="field-group">
+                <label class="field-label" for="causa">Causa</label>
+                <input type="text" id="causa" placeholder="Motivo de aplazamiento / no aprobación..." />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="indicaciones_no_aprobado">Indicaciones a cumplir</label>
+                <textarea id="indicaciones_no_aprobado" rows="2" placeholder="Interconsultas, compensación clínica, repetir exámenes..."></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. INDICACIONES PREOPERATORIAS -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">7</span>
+              <h2 class="card-title">Indicaciones Preoperatorias (Si aprobado)</h2>
+            </div>
+            <div class="chips-bar">
+              <button type="button" id="chipIndicaciones" class="chip-btn">+ Indicaciones estándar</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="field-group">
+              <label class="field-label" for="ayuno">1. Ayuno preoperatorio</label>
+              <input type="text" id="ayuno" placeholder="8 horas sólidos, 2 horas líquidos claros..." />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="medicacion_preop">2. Manejo de medicación habitual</label>
+              <input type="text" id="medicacion_preop" placeholder="Mantener / suspender fármacos..." />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="premedicacion">3. Premedicación</label>
+              <input type="text" id="premedicacion" placeholder="Ansiolisis / gastroprotección..." />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="hemoderivados">4. Reserva de hemoderivados / Cuidados postoperatorios</label>
+              <input type="text" id="hemoderivados" placeholder="Tipaje y pantalla / Recuperación habitual..." />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="consentimiento">5. Consentimiento informado</label>
+              <input type="text" id="consentimiento" placeholder="Explicado y firmado por paciente/familiar..." />
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. ANESTESIOLOGO ACTUANTE -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">8</span>
+              <h2 class="card-title">Anestesiólogo Actuante</h2>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="anestesiologo">Dr./Dra.</label>
+                <input type="text" id="anestesiologo" placeholder="Nombre y apellidos" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="registro">Registro</label>
+                <input type="text" id="registro" placeholder="Número de registro" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </form>
+    </section>
+
+    <!-- PANEL 2: VISTA PREVIA EN TIEMPO REAL -->
+    <aside id="panelPreview" class="panel-view">
+      <div class="preview-card">
+        <div class="preview-header">
+          <h2>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Plantilla Generada</span>
+          </h2>
+          <span class="live-pill">En vivo</span>
+        </div>
+
+        <div class="preview-desktop-actions">
+          <button type="button" class="action-btn btn-copy js-copy-btn">Copiar</button>
+          <button type="button" class="action-btn btn-summary js-summary-btn">Resumen</button>
+          <button type="button" class="action-btn btn-download js-download-btn">.txt</button>
+          <button type="button" class="action-btn btn-share js-share-btn" hidden>Compartir</button>
+          <button type="button" class="action-btn btn-save js-save-btn">Guardar</button>
+        </div>
+
+        <div id="alertBanner" class="alert-banner" hidden></div>
+        <details class="opts">
+          <summary>Opciones del texto</summary>
+          <label class="checkbox-row"><input type="checkbox" id="chkNoAccents" /><span>Sin tildes ni símbolos especiales (compatibilidad)</span></label>
+          <label class="checkbox-row"><input type="checkbox" id="chkShowEmpty" /><span>Incluir campos vacíos como "No consignado"</span></label>
+        </details>
+
+        <div class="preview-body">
+          <textarea id="outputText" readonly aria-label="Texto de la valoración preanestésica"></textarea>
+        </div>
+      </div>
+    </aside>
+
+    <!-- PANEL 3: HISTORIAL LOCAL & RESPALDO JSON -->
+    <section id="panelHistory" class="panel-view">
+      <div class="history-card">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <h2 class="card-title">Historial Local Guardado</h2>
+          </div>
+          <div class="chips-bar">
+            <button type="button" id="btnCloseDesktopHistory" class="btn-sm btn-desktop-history">Cerrar</button>
+          </div>
+        </div>
+
+        <div class="history-toolbar">
+          <input type="text" id="historySearch" placeholder="Buscar por nombre, fecha o intervención..." />
+          <div class="filter-chips" id="historyFilters">
+            <button type="button" class="filter-chip active" data-filter="all">Todos</button>
+            <button type="button" class="filter-chip" data-filter="aprobado">Aprobados</button>
+            <button type="button" class="filter-chip" data-filter="no_aprobado">NO aprobados</button>
+            <button type="button" class="filter-chip" data-filter="pendiente">Diferidos</button>
+            <button type="button" class="filter-chip" data-filter="none">Sin decisión</button>
+          </div>
+          <div class="history-io-row">
+            <button type="button" id="btnExportJson" class="btn-sm">Exportar Respaldo JSON</button>
+            <button type="button" id="btnImportJsonTrigger" class="btn-sm">Importar JSON</button>
+            <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+          </div>
+          <div id="backupMeta" class="backup-meta">Sin respaldo exportado aún</div>
+        </div>
+
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MOBILE STICKY BOTTOM ACTION BAR (<900px) -->
+  <footer class="mobile-bottom-bar" role="region" aria-label="Acciones rápidas">
+    <button type="button" class="action-btn btn-copy js-copy-btn">Copiar</button>
+    <button type="button" class="action-btn btn-summary js-summary-btn">Resumen</button>
+    <button type="button" class="action-btn btn-download js-download-btn">.txt</button>
+    <button type="button" class="action-btn btn-share js-share-btn" hidden>Compartir</button>
+    <button type="button" class="action-btn btn-save js-save-btn">Guardar</button>
+  </footer>
+
+  <!-- MODAL: NUEVO PACIENTE -->
+  <div id="newPatientModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <h3 id="modalTitle" class="modal-title">Iniciar Nuevo Paciente</h3>
+      <p class="modal-desc">Se limpiarán los campos clínicos actuales para comenzar una nueva valoración.</p>
+      <label class="checkbox-row">
+        <input type="checkbox" id="chkKeepDoctor" checked />
+        <span>Conservar nombre y registro del anestesiólogo</span>
+      </label>
+      <div class="modal-actions">
+        <button type="button" id="btnCancelNew" class="btn-sm">Cancelar</button>
+        <button type="button" id="btnConfirmNew" class="btn-sm load">Limpiar y continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button type="button" id="toastUndo" class="toast-undo" hidden>Deshacer</button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_HISTORY = 'preanestesia_offline_history_v2';
+      const STORAGE_DOCTOR = 'preanestesia_offline_doctor_v1';
+      const STORAGE_DRAFT = 'preanestesia_offline_draft_v1';
+      const STORAGE_OPTS = 'preanestesia_offline_opts_v1';
+      const STORAGE_BACKUP_META = 'preanestesia_offline_backup_meta_v1';
+
+      const fieldIds = [
+        'fecha', 'nombre', 'edad', 'sexo', 'peso', 'talla', 'imc',
+        'diagnostico', 'intervencion', 'caracter',
+        'patologicos', 'tratamiento', 'alergias', 'habitos', 'quirurgicos', 'familiares', 'embarazo',
+        'estado_general', 'ta', 'fc', 'fr', 'spo2', 'temp', 'cardiopulmonar',
+        'mallampati', 'apertura', 'dtm', 'cervical', 'dentadura', 'via_aerea_pred', 'accesos',
+        'grupo_sanguineo',
+        'hb', 'hto', 'plaquetas', 'leucocitos', 'glucemia', 'creatinina', 'otros_lab',
+        'tp', 'inr', 'tpta', 'tc',
+        'ecg', 'rx', 'pruebas_especiales',
+        'asa', 'asa_e', 'riesgo', 'metabolico', 'tecnica', 'observaciones',
+        'causa', 'indicaciones_no_aprobado',
+        'ayuno', 'medicacion_preop', 'premedicacion', 'hemoderivados', 'consentimiento',
+        'anestesiologo', 'registro'
+      ];
+
+      const els = {};
+      fieldIds.forEach(function (id) { els[id] = document.getElementById(id); });
+
+      const form = document.getElementById('clinicalForm');
+      const outputText = document.getElementById('outputText');
+      const chkNoAccents = document.getElementById('chkNoAccents');
+      const chkShowEmpty = document.getElementById('chkShowEmpty');
+      const alertBanner = document.getElementById('alertBanner');
+
+      let imcManualOverride = false;
+      let currentRecordId = null;
+      let historyFilter = 'all';
+      let draftTimer = null;
+      let undoState = null;
+      let toastTimer = null;
+
+      function hideToast() {
+        const toast = document.getElementById('toast');
+        toast.classList.remove('show');
+        undoState = null;
+        document.getElementById('toastUndo').hidden = true;
+      }
+
+      function showToast(msg, onUndo) {
+        const toast = document.getElementById('toast');
+        const undoBtn = document.getElementById('toastUndo');
+        document.getElementById('toastMsg').textContent = msg;
+        undoState = onUndo || null;
+        undoBtn.hidden = !undoState;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(hideToast, undoState ? 5500 : 2600);
+      }
+
+      document.getElementById('toastUndo').addEventListener('click', function () {
+        if (!undoState) return;
+        const fn = undoState;
+        hideToast();
+        fn();
+      });
+
+      function setToday() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        els.fecha.value = yyyy + '-' + mm + '-' + dd;
+        renderTemplate();
+      }
+
+      function formatDateForOutput(isoStr) {
+        if (!isoStr) return '';
+        const parts = isoStr.split('-');
+        if (parts.length !== 3) return isoStr;
+        return parts[2] + '/' + parts[1] + '/' + parts[0];
+      }
+
+      function getBmiClassification(bmi) {
+        if (bmi < 18.5) return { label: 'Bajo peso', cls: 'warn' };
+        if (bmi < 25) return { label: 'Normopeso', cls: 'ok' };
+        if (bmi < 30) return { label: 'Sobrepeso', cls: 'warn' };
+        if (bmi < 35) return { label: 'Obesidad I', cls: 'danger' };
+        if (bmi < 40) return { label: 'Obesidad II', cls: 'danger' };
+        return { label: 'Obesidad III', cls: 'danger' };
+      }
+
+      function updateBmiTag(bmiVal) {
+        const tag = document.getElementById('imcCategoryTag');
+        const num = parseFloat(String(bmiVal).replace(',', '.'));
+        if (!isNaN(num) && num > 0) {
+          const info = getBmiClassification(num);
+          tag.textContent = info.label;
+          tag.className = 'field-hint ' + info.cls;
+          tag.style.display = 'inline-block';
+        } else {
+          tag.style.display = 'none';
+        }
+      }
+
+      function computeBMI() {
+        if (imcManualOverride) {
+          updateBmiTag(els.imc.value);
+          return;
+        }
+        const peso = parseFloat(els.peso.value);
+        const tallaRaw = parseFloat(els.talla.value);
+        if (peso > 0 && tallaRaw > 0) {
+          const m = tallaRaw > 3 ? tallaRaw / 100 : tallaRaw;
+          const bmi = peso / (m * m);
+          els.imc.value = bmi.toFixed(1);
+          updateBmiTag(bmi);
+        } else {
+          els.imc.value = '';
+          updateBmiTag('');
+        }
+      }
+
+      function parseTA(raw) {
+        const m = String(raw || '').trim().match(/^(\d{2,3})\s*[\/\- ]\s*(\d{2,3})$/);
+        if (!m) return null;
+        const sys = parseInt(m[1], 10);
+        const dia = parseInt(m[2], 10);
+        return { sys: sys, dia: dia, pam: Math.round((sys + 2 * dia) / 3) };
+      }
+
+      function updatePamHint() {
+        const tag = document.getElementById('pamHint');
+        const parsed = parseTA(els.ta.value);
+        if (parsed) {
+          tag.textContent = 'PAM ' + parsed.pam + ' mmHg';
+          tag.style.display = 'inline-block';
+        } else {
+          tag.style.display = 'none';
+        }
+      }
+
+      function syncBloodChips() {
+        const current = (els.grupo_sanguineo.value || '').trim().toUpperCase();
+        document.querySelectorAll('#bloodGroupChips .chip-blood').forEach(function (chip) {
+          chip.classList.toggle('selected', current === chip.getAttribute('data-blood').toUpperCase());
+        });
+      }
+
+      document.getElementById('bloodGroupChips').addEventListener('click', function (e) {
+        const btn = e.target.closest('.chip-blood');
+        if (!btn) return;
+        els.grupo_sanguineo.value = btn.getAttribute('data-blood');
+        syncBloodChips();
+        renderTemplate();
+      });
+
+      function getAptitud() {
+        const checked = document.querySelector('input[name="aptitud"]:checked');
+        return checked ? checked.value : '';
+      }
+
+      function updateAptitudVisuals() {
+        const val = getAptitud();
+        document.getElementById('optAprobado').className = 'aptitud-option' + (val === 'aprobado' ? ' selected-ok' : '');
+        document.getElementById('optNoAprobado').className = 'aptitud-option' + (val === 'no_aprobado' ? ' selected-no' : '');
+        document.getElementById('optPendiente').className = 'aptitud-option' + (val === 'pendiente' ? ' selected-pending' : '');
+        const noBox = document.getElementById('noAprobadoBox');
+        const alertText = document.getElementById('noAprobadoAlertText');
+
+        if (val === 'no_aprobado') {
+          noBox.className = 'no-aprobado-box visible highlighted-danger';
+          alertText.textContent = '⚠ Paciente NO aprobado: especifique causa e indicaciones a cumplir';
+        } else if (val === 'pendiente') {
+          noBox.className = 'no-aprobado-box visible highlighted-warn';
+          alertText.textContent = '⏳ Pendiente / Diferido: especifique causa e indicaciones a cumplir';
+        } else {
+          noBox.className = 'no-aprobado-box';
+        }
+      }
+
+      function getOpts() {
+        return { plain: chkNoAccents.checked, empties: chkShowEmpty.checked };
+      }
+
+      function buildPlainText() {
+        const opt = getOpts();
+        const strip = function (s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+        const L = function (s) { return opt.plain ? strip(s) : s; };
+        const U = opt.plain
+          ? { imc: 'kg/m2', cel: 'x10^9/L', umol: 'umol/L', grado: 'C' }
+          : { imc: 'kg/m²', cel: '×10⁹/L', umol: 'µmol/L', grado: '°C' };
+        const NC = L('No consignado');
+        const v = function (id) { return (els[id].value || '').trim(); };
+
+        const item = function (label, value, unit) {
+          const x = String(value || '').trim();
+          if (!x) return opt.empties ? L(label) + ': ' + NC : '';
+          return L(label) + ': ' + x + (unit ? ' ' + unit : '');
+        };
+        const join = function (arr) { return arr.filter(Boolean).join(' | '); };
+        const bullet = function (label, parts) {
+          const body = Array.isArray(parts) ? join(parts) : parts;
+          return body ? '• ' + L(label) + ': ' + body : '';
+        };
+        const kv = function (label, value) {
+          const x = String(value || '').trim();
+          if (!x && !opt.empties) return '';
+          return L(label) + ': ' + (x || NC);
+        };
+        const section = function (title, lines) {
+          const body = lines.filter(Boolean);
+          return body.length ? [''].concat([L(title)], body) : [];
+        };
+
+        let tallaDisplay = v('talla');
+        const tallaNum = parseFloat(tallaDisplay);
+        if (tallaNum > 3) tallaDisplay = (tallaNum / 100).toFixed(2);
+        const imcNum = parseFloat(String(v('imc')).replace(',', '.'));
+        let imcTxt = v('imc');
+        if (imcTxt && !isNaN(imcNum) && imcNum > 0) imcTxt += ' ' + U.imc + ' (' + L(getBmiClassification(imcNum).label) + ')';
+        else if (imcTxt) imcTxt += ' ' + U.imc;
+
+        const datosLine = join([
+          item('Edad', v('edad'), L('años')),
+          item('Sexo', v('sexo')),
+          item('Peso', v('peso'), 'kg'),
+          item('Talla', tallaDisplay, 'm'),
+          item('IMC', imcTxt)
+        ]);
+
+        const head = [
+          L('CONSULTA DE VALORACIÓN PREANESTÉSICA'),
+          '',
+          kv('Fecha', formatDateForOutput(v('fecha'))),
+          kv('Nombre y apellidos', v('nombre')),
+          datosLine,
+          kv('Diagnóstico preoperatorio', v('diagnostico')),
+          join([item('Intervención propuesta', v('intervencion')), item('Carácter', v('caracter'))])
+        ].filter(function (x, idx) { return idx < 2 || x; });
+
+        const antec = section('ANTECEDENTES PERSONALES Y ANESTÉSICOS', [
+          bullet('Patológicos', v('patologicos') || (opt.empties ? NC : '')),
+          bullet('Tratamiento habitual', v('tratamiento') || (opt.empties ? NC : '')),
+          bullet('Alergias medicamentosas/alimentarias/látex', v('alergias') || (opt.empties ? NC : '')),
+          bullet('Hábitos tóxicos', v('habitos') || (opt.empties ? NC : '')),
+          bullet('Quirúrgicos y anestésicos previos', v('quirurgicos') || (opt.empties ? NC : '')),
+          bullet('Antecedentes familiares de interés anestésico', v('familiares') || (opt.empties ? NC : '')),
+          (v('sexo') === 'F') ? bullet('Embarazo / FUM', v('embarazo') || (opt.empties ? NC : '')) : ''
+        ]);
+
+        const parsedTa = parseTA(v('ta'));
+        const taOut = parsedTa ? (v('ta') + ' (PAM ' + parsedTa.pam + ')') : v('ta');
+        const mall = v('mallampati');
+        const viaParts = [
+          mall ? L('Mallampati') + ' ' + mall : (opt.empties ? L('Mallampati') + ': ' + NC : ''),
+          item('Apertura bucal', v('apertura')),
+          item('Distancia tiromentoniana', v('dtm')),
+          item('Movilidad cervical', v('cervical')),
+          item('Dentadura', v('dentadura')),
+          item('Predicción', v('via_aerea_pred'))
+        ];
+
+        const examen = section('EXAMEN FÍSICO Y VÍA AÉREA', [
+          bullet('Estado general', v('estado_general') || (opt.empties ? NC : '')),
+          bullet('Signos vitales', [
+            item('TA', taOut, 'mmHg'), item('FC', v('fc'), 'lpm'), item('FR', v('fr'), 'rpm'),
+            item('SpO2', v('spo2'), '%'), item('Temp', v('temp'), U.grado)
+          ]),
+          bullet('Cardiopulmonar', v('cardiopulmonar') || (opt.empties ? NC : '')),
+          bullet('Vía aérea', viaParts),
+          bullet('Accesos venosos periféricos', v('accesos') || (opt.empties ? NC : ''))
+        ]);
+
+        const compl = section('COMPLEMENTARIOS Y ESTUDIOS PREOPERATORIOS', [
+          bullet('Grupo sanguíneo y Rh', v('grupo_sanguineo') || (opt.empties ? NC : '')),
+          bullet('Laboratorio', [
+            item('Hb', v('hb'), 'g/dL'), item('Hto', v('hto'), '%'),
+            item('Plaquetas', v('plaquetas'), U.cel), item('Leucocitos', v('leucocitos'), U.cel),
+            item('Glucemia', v('glucemia'), 'mmol/L'), item('Creatinina', v('creatinina'), U.umol)
+          ]),
+          bullet('Coagulograma', [
+            item('TP', v('tp'), 's'), item('INR', v('inr')), item('TPTa', v('tpta'), 's'),
+            item('TC', v('tc'), 'min')
+          ]),
+          bullet('Otros laboratorios', v('otros_lab')),
+          bullet('ECG', v('ecg') || (opt.empties ? NC : '')),
+          bullet('Rx de tórax', v('rx') || (opt.empties ? NC : '')),
+          bullet('Otras pruebas complementarias', v('pruebas_especiales'))
+        ]);
+
+        let asaTxt = v('asa');
+        if (els.asa_e.checked) asaTxt = asaTxt ? asaTxt + '-E' : 'E';
+        const riesgo = section('ESTRATIFICACIÓN DE RIESGO Y CONDUCTA ANESTÉSICA', [
+          bullet('Clasificación ASA', asaTxt || (opt.empties ? NC : '')),
+          bullet('Riesgo quirúrgico', v('riesgo') || (opt.empties ? NC : '')),
+          bullet('Capacidad funcional', v('metabolico')),
+          bullet('Técnica anestésica propuesta', v('tecnica') || (opt.empties ? NC : ''))
+        ]);
+
+        const aptitud = getAptitud();
+        const si = L('Sí');
+        const concl = ['', L('CONCLUSIÓN DE APTITUD QUIRÚRGICA')];
+        if (aptitud === 'aprobado') {
+          concl.push('• ' + L('Aprobado para cirugía') + ': ' + si);
+        } else if (aptitud === 'no_aprobado' || aptitud === 'pendiente') {
+          concl.push(aptitud === 'no_aprobado'
+            ? '• ' + L('NO aprobado para cirugía') + ': ' + si
+            : '• ' + L('Pendiente de aprobación / Diferido') + ': ' + si);
+          concl.push(kv('Causa', v('causa')));
+          concl.push(kv('Indicaciones a cumplir', v('indicaciones_no_aprobado')));
+        } else {
+          concl.push('• ' + L('Decisión de aptitud') + ': ' + L('Pendiente de definir'));
+        }
+        const conclusion = concl.filter(function (x, idx) { return idx === 0 || x; });
+
+        const indKeys = ['ayuno', 'medicacion_preop', 'premedicacion', 'hemoderivados', 'consentimiento'];
+        const anyInd = indKeys.some(function (k) { return v(k); });
+        const indTitle = aptitud === 'aprobado'
+          ? 'INDICACIONES PREOPERATORIAS'
+          : (anyInd ? 'INDICACIONES PREOPERATORIAS (SI APROBADO)' : '');
+
+        const inds = indTitle ? section(indTitle, [
+          kv('1. Ayuno preoperatorio', v('ayuno')),
+          kv('2. Manejo de medicación habitual', v('medicacion_preop')),
+          kv('3. Premedicación', v('premedicacion')),
+          kv('4. Reserva de hemoderivados / Cuidados postoperatorios', v('hemoderivados')),
+          kv('5. Consentimiento informado', v('consentimiento'))
+        ]) : [];
+
+        const obs = v('observaciones') ? ['', L('OBSERVACIONES'), v('observaciones')] : [];
+        const docName = v('anestesiologo');
+        const docReg = v('registro');
+        const firma = (docName || docReg || opt.empties)
+          ? ['', join([L('Anestesiólogo actuante') + ': Dr./Dra. ' + (docName || NC), item('Registro', docReg)])]
+          : [];
+
+        return [].concat(head, antec, examen, compl, riesgo, conclusion, inds, obs, firma).join('\n');
+      }
+
+      function buildSummaryText() {
+        const v = function (id) { return (els[id].value || '').trim(); };
+        const apt = getAptitud();
+        const aptLabel = apt === 'aprobado' ? 'APROBADO' : (apt === 'no_aprobado' ? 'NO APROBADO' : (apt === 'pendiente' ? 'DIFERIDO' : 'PENDIENTE'));
+        let asa = v('asa');
+        if (els.asa_e.checked) asa = asa ? asa + '-E' : 'E';
+        const lines = [
+          'RESUMEN PREANESTÉSICO — ' + (v('nombre') || 'Paciente'),
+          'Fecha: ' + formatDateForOutput(v('fecha')) + ' | ' + (v('intervencion') || 'Sin intervención'),
+          'ASA: ' + (asa || '-') + ' | GS: ' + (v('grupo_sanguineo') || '-') + ' | Técnica: ' + (v('tecnica') || '-'),
+          'Aptitud: ' + aptLabel
+        ];
+        if (apt === 'no_aprobado' || apt === 'pendiente') {
+          if (v('causa')) lines.push('Causa: ' + v('causa'));
+          if (v('indicaciones_no_aprobado')) lines.push('Pendiente: ' + v('indicaciones_no_aprobado'));
+        }
+        return lines.join('\n');
+      }
+
+      function renderTemplate() {
+        updateConditional();
+        updatePamHint();
+        outputText.value = buildPlainText();
+        syncQuickChips();
+        updateAsaHint();
+        updateAlerts();
+        updateProgress();
+        scheduleDraft();
+      }
+
+      function copyText(text, label) {
+        function fallback() {
+          const temp = document.createElement('textarea');
+          temp.value = text;
+          temp.style.cssText = 'position:fixed;top:12px;left:12px;width:120px;height:60px;font-size:16px;opacity:0.01;z-index:9999;';
+          document.body.appendChild(temp);
+          temp.focus();
+          temp.select();
+          let ok = false;
+          try { ok = document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(temp);
+          if (ok) showToast((label || 'Texto') + ' copiado');
+          else {
+            if (window.innerWidth < 900) switchMobileTab('panelPreview');
+            outputText.value = text;
+            outputText.focus();
+            outputText.select();
+            showToast('Texto seleccionado: toca Copiar');
+          }
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast((label || 'Texto') + ' copiado');
+          }).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      function downloadTxtFile() {
+        const text = buildPlainText();
+        const rawName = (els.nombre.value || '').trim() || 'Paciente';
+        const cleanName = rawName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9\s_-]/g, '').trim().replace(/\s+/g, '_');
+        const datePart = els.fecha.value || new Date().toISOString().slice(0, 10);
+        const filename = 'Preanestesica_' + cleanName + '_' + datePart + '.txt';
+        const blob = new Blob(['\uFEFF' + text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showToast('Descargado: ' + filename);
+      }
+
+      function saveDoctorInfo() {
+        try {
+          localStorage.setItem(STORAGE_DOCTOR, JSON.stringify({
+            anestesiologo: els.anestesiologo.value,
+            registro: els.registro.value
+          }));
+        } catch (e) {}
+      }
+
+      function loadDoctorInfo() {
+        try {
+          const raw = localStorage.getItem(STORAGE_DOCTOR);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (!els.anestesiologo.value && data.anestesiologo) els.anestesiologo.value = data.anestesiologo;
+          if (!els.registro.value && data.registro) els.registro.value = data.registro;
+        } catch (e) {}
+      }
+
+      function readHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_HISTORY);
+          if (raw) return JSON.parse(raw);
+          const legacy = localStorage.getItem('preanestesia_offline_history_v1');
+          return legacy ? JSON.parse(legacy) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function writeHistory(list, silentToast) {
+        try {
+          localStorage.setItem(STORAGE_HISTORY, JSON.stringify(list));
+          renderHistory();
+          return true;
+        } catch (e) {
+          if (!silentToast) showToast('Espacio local lleno: exporta tu respaldo JSON');
+          return false;
+        }
+      }
+
+      function getFieldValue(id) {
+        const el = els[id];
+        return el.type === 'checkbox' ? (el.checked ? '1' : '') : el.value;
+      }
+
+      function setFieldValue(id, val) {
+        const el = els[id];
+        if (!el) return;
+        if (el.type === 'checkbox') el.checked = Boolean(val);
+        else el.value = (val === undefined || val === null) ? '' : val;
+      }
+
+      function snapshotForm() {
+        const s = {};
+        fieldIds.forEach(function (id) { s[id] = getFieldValue(id); });
+        s.aptitud = getAptitud();
+        return s;
+      }
+
+      function saveCurrentToHistory() {
+        const snapshot = snapshotForm();
+        const now = new Date();
+        const stamp = now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const list = readHistory();
+
+        if (currentRecordId) {
+          const idx = list.findIndex(function (x) { return String(x.id) === String(currentRecordId); });
+          if (idx !== -1) {
+            list[idx].data = snapshot;
+            list[idx].savedAt = stamp;
+            if (writeHistory(list)) showToast('Registro actualizado en historial');
+            return;
+          }
+        }
+
+        const newId = Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        list.unshift({ id: newId, savedAt: stamp, data: snapshot });
+        
+        currentRecordId = newId;
+        updateEditBanner();
+        if (writeHistory(list)) showToast('Valoración guardada en historial');
+      }
+
+      function applySnapshot(data) {
+        const legacyAsaE = data.asa === 'ASA E';
+        fieldIds.forEach(function (id) {
+          let val = data[id];
+          if (id === 'asa' && legacyAsaE) val = '';
+          if (id === 'asa_e' && legacyAsaE) val = '1';
+          setFieldValue(id, val);
+        });
+        const aptVal = data.aptitud || '';
+        document.querySelectorAll('input[name="aptitud"]').forEach(function (r) {
+          r.checked = (r.value === aptVal);
+        });
+        imcManualOverride = Boolean(data.imc);
+        updateBmiTag(els.imc.value);
+        syncBloodChips();
+        updateAptitudVisuals();
+      }
+
+      function loadSnapshot(data, recordId) {
+        applySnapshot(data);
+        currentRecordId = recordId || null;
+        updateEditBanner();
+        renderTemplate();
+      }
+
+      function cloneForReevaluation(data) {
+        const cloned = Object.assign({}, data);
+        cloned.aptitud = '';
+        cloned.causa = '';
+        cloned.indicaciones_no_aprobado = '';
+        const now = new Date();
+        cloned.fecha = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+        loadSnapshot(cloned, null);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function updateBackupMeta() {
+        const el = document.getElementById('backupMeta');
+        try {
+          const raw = localStorage.getItem(STORAGE_BACKUP_META);
+          if (!raw) { el.textContent = 'Sin respaldo exportado aún'; return; }
+          const m = JSON.parse(raw);
+          el.textContent = 'Último respaldo JSON: ' + m.date + ' (' + m.count + ' registros)';
+        } catch (e) {}
+      }
+
+      function renderHistory() {
+        const query = (document.getElementById('historySearch').value || '').trim().toLowerCase();
+        const list = readHistory();
+        const container = document.getElementById('historyList');
+        document.getElementById('mobileHistoryBadge').textContent = list.length;
+        document.getElementById('desktopHistoryBadge').textContent = list.length;
+        updateBackupMeta();
+
+        const filtered = list.filter(function (item) {
+          const d = item.data || {};
+          const apt = d.aptitud || '';
+          if (historyFilter === 'none' && apt !== '') return false;
+          if (historyFilter !== 'all' && historyFilter !== 'none' && apt !== historyFilter) return false;
+          if (!query) return true;
+          const hay = [d.nombre, d.intervencion, d.diagnostico, d.grupo_sanguineo, formatDateForOutput(d.fecha)].join(' ').toLowerCase();
+          return hay.indexOf(query) !== -1;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = '<div class="history-empty">' +
+            (list.length === 0
+              ? 'Aún no hay valoraciones guardadas en este dispositivo.<br>Use <strong>Guardar</strong> para almacenar pacientes localmente.'
+              : 'Ninguna valoración coincide con el filtro o búsqueda.') +
+            '</div>';
+          return;
+        }
+
+        container.innerHTML = filtered.map(function (item) {
+          const d = item.data || {};
+          const name = escapeHtml(d.nombre || 'Paciente sin nombre');
+          const dateStr = escapeHtml(formatDateForOutput(d.fecha) || 'Sin fecha');
+          const interv = escapeHtml(d.intervencion || 'Sin intervención');
+          const blood = d.grupo_sanguineo ? (' • GS: ' + escapeHtml(d.grupo_sanguineo)) : '';
+          let pillClass = 'pend', pillText = 'Sin decisión';
+          if (d.aptitud === 'aprobado') { pillClass = 'ok'; pillText = 'Aprobado'; }
+          else if (d.aptitud === 'no_aprobado') { pillClass = 'no'; pillText = 'NO Aprobado'; }
+          else if (d.aptitud === 'pendiente') { pillText = 'Diferido'; }
+
+          return (
+            '<div class="history-item">' +
+              '<div class="history-item-top">' +
+                '<div>' +
+                  '<div class="history-name">' + name + '</div>' +
+                  '<div class="history-meta">' + dateStr + ' • ' + interv + blood + '</div>' +
+                '</div>' +
+                '<span class="status-pill ' + pillClass + '">' + pillText + '</span>' +
+              '</div>' +
+              '<div class="history-item-actions">' +
+                '<span class="history-date-saved">Guardado: ' + escapeHtml(item.savedAt) + '</span>' +
+                '<div class="history-btns">' +
+                  '<button type="button" class="btn-sm load" data-action="load" data-id="' + escapeHtml(item.id) + '">Cargar</button>' +
+                  '<button type="button" class="btn-sm" data-action="clone" data-id="' + escapeHtml(item.id) + '">Clonar</button>' +
+                  '<button type="button" class="btn-sm del" data-action="del" data-id="' + escapeHtml(item.id) + '">Eliminar</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function exportJsonBackup() {
+        const list = readHistory();
+        const payload = {
+          app: 'Consulta de Valoracion Preanestesica Offline',
+          exportedAt: new Date().toISOString(),
+          records: list
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Respaldo_Preanestesica_' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        try {
+          localStorage.setItem(STORAGE_BACKUP_META, JSON.stringify({
+            date: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            count: list.length
+          }));
+        } catch (e) {}
+        updateBackupMeta();
+        showToast('Respaldo JSON exportado (' + list.length + ' registros)');
+      }
+
+      function importJsonBackup(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.records) ? parsed.records : null);
+            if (!incoming) { showToast('Archivo JSON no válido'); return; }
+            const current = readHistory();
+            const existingIds = new Set(current.map(function (c) { return String(c.id); }));
+            let added = 0;
+            incoming.forEach(function (item) {
+              if (item && item.data) {
+                const newId = item.id && !existingIds.has(String(item.id))
+                  ? String(item.id)
+                  : (Date.now() + '_' + Math.random().toString(36).slice(2, 7));
+                current.push({ id: newId, savedAt: item.savedAt || new Date().toLocaleDateString(), data: item.data });
+                existingIds.add(newId);
+                added++;
+              }
+            });
+            if (writeHistory(current)) showToast('Importados ' + added + ' registros');
+          } catch (err) {
+            showToast('Error al leer el archivo JSON');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function switchMobileTab(targetId) {
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          const isTarget = btn.getAttribute('data-tab') === targetId;
+          btn.classList.toggle('active', isTarget);
+          btn.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+        });
+        document.querySelectorAll('.panel-view').forEach(function (panel) {
+          panel.classList.toggle('active-mobile', panel.id === targetId);
+        });
+        document.querySelector('.app-header').classList.toggle('hide-steps', targetId !== 'panelForm');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { switchMobileTab(btn.getAttribute('data-tab')); });
+      });
+
+      const panelHistory = document.getElementById('panelHistory');
+      document.getElementById('btnDesktopHistory').addEventListener('click', function () {
+        renderHistory();
+        panelHistory.classList.add('desktop-open');
+      });
+      document.getElementById('btnCloseDesktopHistory').addEventListener('click', function () {
+        panelHistory.classList.remove('desktop-open');
+      });
+      panelHistory.addEventListener('click', function (e) {
+        if (e.target === panelHistory) panelHistory.classList.remove('desktop-open');
+      });
+
+      document.getElementById('historyFilters').addEventListener('click', function (e) {
+        const chip = e.target.closest('.filter-chip');
+        if (!chip) return;
+        historyFilter = chip.getAttribute('data-filter');
+        document.querySelectorAll('#historyFilters .filter-chip').forEach(function (c) {
+          c.classList.toggle('active', c === chip);
+        });
+        renderHistory();
+      });
+
+      document.getElementById('historySearch').addEventListener('input', renderHistory);
+      document.getElementById('btnExportJson').addEventListener('click', exportJsonBackup);
+
+      const jsonInput = document.getElementById('importJsonInput');
+      document.getElementById('btnImportJsonTrigger').addEventListener('click', function () {
+        jsonInput.value = '';
+        jsonInput.click();
+      });
+      jsonInput.addEventListener('change', function (e) {
+        if (e.target.files && e.target.files[0]) importJsonBackup(e.target.files[0]);
+      });
+
+      document.getElementById('historyList').addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-id');
+        const action = btn.getAttribute('data-action');
+        const list = readHistory();
+        const idx = list.findIndex(function (x) { return String(x.id) === String(id); });
+        if (idx === -1) return;
+
+        if (action === 'load') {
+          loadSnapshot(list[idx].data, list[idx].id);
+          panelHistory.classList.remove('desktop-open');
+          switchMobileTab('panelForm');
+          showToast('Valoración cargada');
+        } else if (action === 'clone') {
+          cloneForReevaluation(list[idx].data);
+          panelHistory.classList.remove('desktop-open');
+          switchMobileTab('panelForm');
+          showToast('Clonado para reevaluación');
+        } else if (action === 'del') {
+          const removed = list.splice(idx, 1)[0];
+          const prevCurrent = currentRecordId;
+          if (String(removed.id) === String(currentRecordId)) { currentRecordId = null; updateEditBanner(); }
+          writeHistory(list);
+          showToast('Registro eliminado', function () {
+            const restoredList = readHistory();
+            restoredList.splice(Math.min(idx, restoredList.length), 0, removed);
+            currentRecordId = prevCurrent;
+            updateEditBanner();
+            writeHistory(restoredList);
+            showToast('Registro restaurado');
+          });
+        }
+      });
+
+      form.addEventListener('input', function (e) {
+        const id = e.target.id;
+        if (id === 'peso' || id === 'talla') { imcManualOverride = false; computeBMI(); }
+        else if (id === 'imc') { imcManualOverride = els.imc.value.trim() !== ''; if (!imcManualOverride) computeBMI(); else updateBmiTag(els.imc.value); }
+        else if (id === 'grupo_sanguineo') { syncBloodChips(); }
+        else if (id === 'anestesiologo' || id === 'registro') { saveDoctorInfo(); }
+        renderTemplate();
+      });
+
+      form.addEventListener('change', function (e) {
+        if (e.target.name === 'aptitud') updateAptitudVisuals();
+        if (e.target.id === 'caracter') els.asa_e.checked = (els.caracter.value === 'Urgencia' || els.caracter.value === 'Emergencia');
+        renderTemplate();
+      });
+
+      form.addEventListener('submit', function (e) { e.preventDefault(); });
+
+      form.addEventListener('click', function (e) {
+        const b = e.target.closest('.qchip');
+        if (!b) return;
+        const el = document.getElementById(b.getAttribute('data-target'));
+        const sep = b.getAttribute('data-sep') || ', ';
+        const val = b.getAttribute('data-value');
+        const parts = el.value.trim() ? el.value.split(sep.trim()).map(function (s) { return s.trim(); }).filter(Boolean) : [];
+        const k = parts.indexOf(val);
+        if (k > -1) parts.splice(k, 1); else parts.push(val);
+        el.value = parts.join(sep);
+        renderTemplate();
+      });
+
+      function syncQuickChips() {
+        form.querySelectorAll('.qchip').forEach(function (b) {
+          const el = document.getElementById(b.getAttribute('data-target'));
+          const sep = (b.getAttribute('data-sep') || ', ').trim();
+          const parts = el.value.split(sep).map(function (s) { return s.trim(); });
+          b.classList.toggle('on', parts.indexOf(b.getAttribute('data-value')) !== -1);
+        });
+      }
+
+      const ASA_HINTS = {
+        'ASA I': 'Paciente sano.',
+        'ASA II': 'Enfermedad sistémica leve.',
+        'ASA III': 'Enfermedad sistémica grave.',
+        'ASA IV': 'Enfermedad sistémica grave con amenaza vital constante.',
+        'ASA V': 'Moribundo; no se espera que sobreviva sin la cirugía.',
+        'ASA VI': 'Muerte cerebral, donante de órganos.'
+      };
+      function updateAsaHint() { document.getElementById('asaHint').textContent = ASA_HINTS[els.asa.value] || ''; }
+
+      document.getElementById('btnHoy').addEventListener('click', function () { setToday(); showToast('Fecha de hoy aplicada'); });
+
+      document.getElementById('chipNoRefiere').addEventListener('click', function () {
+        ['patologicos', 'tratamiento', 'alergias', 'habitos', 'quirurgicos', 'familiares'].forEach(function (id) {
+          if (!els[id].value.trim()) els[id].value = 'No refiere';
+        });
+        renderTemplate();
+        showToast('Antecedentes vacíos completados');
+      });
+
+      document.getElementById('chipNormalFisico').addEventListener('click', function () {
+        if (!els.estado_general.value.trim()) els.estado_general.value = 'Consciente, orientado, hidratado, afebril';
+        if (!els.cardiopulmonar.value.trim()) els.cardiopulmonar.value = 'RCR sin soplos, MV audible sin estertores';
+        if (!els.mallampati.value) els.mallampati.value = 'I';
+        if (!els.apertura.value.trim()) els.apertura.value = '> 3 cm';
+        if (!els.dtm.value.trim()) els.dtm.value = '> 6.5 cm';
+        if (!els.cervical.value.trim()) els.cervical.value = 'Conservada';
+        if (!els.dentadura.value.trim()) els.dentadura.value = 'Completa, sin piezas móviles';
+        if (!els.accesos.value.trim()) els.accesos.value = 'Visibles y palpables en ambos miembros superiores';
+        renderTemplate();
+        showToast('Examen físico normal aplicado');
+      });
+
+      document.getElementById('chipIndicaciones').addEventListener('click', function () {
+        if (!els.ayuno.value.trim()) els.ayuno.value = '8 horas para sólidos y lácteos, 2 horas para líquidos claros';
+        if (!els.medicacion_preop.value.trim()) els.medicacion_preop.value = 'Mantener medicación habitual según esquema indicado';
+        if (!els.premedicacion.value.trim()) els.premedicacion.value = 'Según valoración en sala preoperatoria';
+        if (!els.hemoderivados.value.trim()) els.hemoderivados.value = 'Tipaje y pantalla / Recuperación postanestésica habitual';
+        if (!els.consentimiento.value.trim()) els.consentimiento.value = 'Explicado riesgos y beneficios, firmado por el paciente';
+        renderTemplate();
+        showToast('Indicaciones estándar aplicadas');
+      });
+
+      document.getElementById('chipLimpiarAptitud').addEventListener('click', function () {
+        document.querySelectorAll('input[name="aptitud"]').forEach(function (r) { r.checked = false; });
+        updateAptitudVisuals();
+        renderTemplate();
+        showToast('Selección de aptitud desmarcada');
+      });
+
+      document.querySelectorAll('.js-copy-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { copyText(buildPlainText(), 'Plantilla'); });
+      });
+      document.querySelectorAll('.js-summary-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { copyText(buildSummaryText(), 'Resumen'); });
+      });
+      document.querySelectorAll('.js-download-btn').forEach(function (btn) { btn.addEventListener('click', downloadTxtFile); });
+      document.querySelectorAll('.js-save-btn').forEach(function (btn) { btn.addEventListener('click', saveCurrentToHistory); });
+
+      const newModal = document.getElementById('newPatientModal');
+      document.getElementById('btnNewPatient').addEventListener('click', function () { newModal.classList.add('open'); });
+      document.getElementById('btnCancelNew').addEventListener('click', function () { newModal.classList.remove('open'); });
+      newModal.addEventListener('click', function (e) { if (e.target === newModal) newModal.classList.remove('open'); });
+
+      document.getElementById('btnConfirmNew').addEventListener('click', function () {
+        const keepDoc = document.getElementById('chkKeepDoctor').checked;
+        const docName = els.anestesiologo.value;
+        const docReg = els.registro.value;
+        form.reset();
+        currentRecordId = null;
+        clearTimeout(draftTimer);
+        try { localStorage.removeItem(STORAGE_DRAFT); } catch (e) {}
+        updateEditBanner();
+        imcManualOverride = false;
+        updateBmiTag('');
+        syncBloodChips();
+        setToday();
+        if (keepDoc) { els.anestesiologo.value = docName; els.registro.value = docReg; }
+        else saveDoctorInfo();
+        updateAptitudVisuals();
+        renderTemplate();
+        newModal.classList.remove('open');
+        switchMobileTab('panelForm');
+        showToast('Formulario listo para nuevo paciente');
+      });
+
+      function loadOptions() {
+        try {
+          const o = JSON.parse(localStorage.getItem(STORAGE_OPTS) || '{}');
+          chkNoAccents.checked = Boolean(o.plain);
+          chkShowEmpty.checked = Boolean(o.empties);
+        } catch (e) {}
+      }
+
+      [chkNoAccents, chkShowEmpty].forEach(function (c) {
+        c.addEventListener('change', function () {
+          try { localStorage.setItem(STORAGE_OPTS, JSON.stringify(getOpts())); } catch (e) {}
+          renderTemplate();
+        });
+      });
+
+      function scheduleDraft() {
+        clearTimeout(draftTimer);
+        draftTimer = setTimeout(function () {
+          try { localStorage.setItem(STORAGE_DRAFT, JSON.stringify({ data: snapshotForm(), recordId: currentRecordId })); } catch (e) {}
+        }, 400);
+      }
+
+      function restoreDraft() {
+        try {
+          const raw = localStorage.getItem(STORAGE_DRAFT);
+          if (!raw) return false;
+          const d = JSON.parse(raw);
+          if (!d || !d.data) return false;
+          applySnapshot(d.data);
+          currentRecordId = d.recordId || null;
+          return true;
+        } catch (e) { return false; }
+      }
+
+      function updateEditBanner() { document.getElementById('editBanner').hidden = !currentRecordId; }
+      document.getElementById('btnSaveAsNew').addEventListener('click', function () { currentRecordId = null; saveCurrentToHistory(); });
+      function updateConditional() { document.getElementById('embarazoWrap').hidden = (els.sexo.value !== 'F'); }
+
+      form.querySelectorAll('input[type="text"], input[type="number"]').forEach(function (el) {
+        el.setAttribute('enterkeyhint', 'next');
+        el.setAttribute('spellcheck', 'false');
+        el.setAttribute('autocapitalize', (el.id === 'nombre' || el.id === 'anestesiologo') ? 'words' : 'sentences');
+      });
+
+      form.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        const t = e.target;
+        if (t.tagName !== 'INPUT' || ['text', 'number', 'date'].indexOf(t.type) === -1) return;
+        e.preventDefault();
+        const f = Array.from(form.querySelectorAll('input:not([type="radio"]):not([type="checkbox"]), select, textarea'))
+          .filter(function (el) { return !el.closest('[hidden]') && !el.closest('.card.collapsed') && el.offsetParent !== null; });
+        const i = f.indexOf(t);
+        if (i > -1 && f[i + 1]) f[i + 1].focus();
+      });
+
+      const cards = Array.from(form.querySelectorAll('.card'));
+      const stepNav = document.getElementById('stepNav');
+
+      function setCollapsed(card, collapsed) {
+        card.classList.toggle('collapsed', collapsed);
+        card.querySelector('.card-title-wrap').setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      }
+
+      cards.forEach(function (card, i) {
+        card.id = 'card' + (i + 1);
+        const wrap = card.querySelector('.card-title-wrap');
+        wrap.setAttribute('role', 'button');
+        wrap.setAttribute('tabindex', '0');
+        wrap.setAttribute('aria-expanded', 'true');
+        const prog = document.createElement('span');
+        prog.className = 'card-progress';
+        wrap.appendChild(prog);
+        const chev = document.createElement('span');
+        chev.className = 'card-chevron';
+        chev.setAttribute('aria-hidden', 'true');
+        chev.textContent = '▾';
+        wrap.appendChild(chev);
+        wrap.addEventListener('click', function () { setCollapsed(card, !card.classList.contains('collapsed')); });
+        wrap.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setCollapsed(card, !card.classList.contains('collapsed')); }
+        });
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'step-dot';
+        dot.textContent = String(i + 1);
+        dot.setAttribute('aria-label', card.querySelector('.card-title').textContent);
+        dot.addEventListener('click', function () { setCollapsed(card, false); card.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+        stepNav.appendChild(dot);
+      });
+
+      function cardFields(card) {
+        return Array.from(card.querySelectorAll('input, select, textarea')).filter(function (el) {
+          if (el.type === 'checkbox' || el.type === 'radio' || el.id === 'imc') return false;
+          if (el.closest('[hidden]')) return false;
+          const nb = el.closest('.no-aprobado-box');
+          return !(nb && !nb.classList.contains('visible'));
+        });
+      }
+
+      function updateProgress() {
+        cards.forEach(function (card, i) {
+          const fs = cardFields(card);
+          let total = fs.length;
+          let filled = fs.filter(function (el) { return String(el.value).trim() !== ''; }).length;
+          if (card.querySelector('input[type="radio"]')) { total += 1; if (getAptitud()) filled += 1; }
+          const prog = card.querySelector('.card-progress');
+          prog.textContent = filled + '/' + total;
+          const done = total > 0 && filled === total;
+          prog.classList.toggle('complete', done);
+          const dot = stepNav.children[i];
+          dot.classList.toggle('complete', done);
+          dot.classList.toggle('partial', !done && filled > 0);
+        });
+      }
+
+      function numOf(id) {
+        const x = parseFloat(String(els[id].value).replace(',', '.'));
+        return isNaN(x) ? null : x;
+      }
+
+      function computeAlerts() {
+        const missing = [], review = [];
+        const has = function (id) { return String(els[id].value || '').trim() !== ''; };
+
+        if (!has('nombre')) missing.push('nombre');
+        if (!has('edad')) missing.push('edad');
+        if (!has('sexo')) missing.push('sexo');
+        if (!has('intervencion')) missing.push('intervención');
+        if (!has('alergias')) missing.push('alergias');
+        const otros = ['patologicos', 'tratamiento', 'habitos', 'quirurgicos', 'familiares'].filter(function (id) { return !has(id); }).length;
+        if (otros) missing.push('antecedentes (' + otros + ' sin completar)');
+        if (!has('asa')) missing.push('ASA');
+        if (!has('tecnica')) missing.push('técnica anestésica');
+        const apt = getAptitud();
+        if (!apt) missing.push('conclusión de aptitud');
+        if ((apt === 'no_aprobado' || apt === 'pendiente') && !has('causa')) missing.push('causa de no aprobación o diferimiento');
+        if (!has('anestesiologo')) missing.push('anestesiólogo');
+
+        if (els.mallampati.value === 'III' || els.mallampati.value === 'IV') review.push('Mallampati ' + els.mallampati.value);
+        if (els.via_aerea_pred.value && els.via_aerea_pred.value !== 'Sin predictores de dificultad') review.push('vía aérea: ' + els.via_aerea_pred.value.toLowerCase());
+        const imc = numOf('imc');
+        if (imc !== null && imc >= 35) review.push('IMC ≥ 35 kg/m²');
+        const sp = numOf('spo2');
+        if (sp !== null && sp < 94) review.push('SpO₂ < 94 %');
+        const taRaw = String(els.ta.value || '').trim();
+        if (taRaw) {
+          const parsedTa = parseTA(taRaw);
+          if (!parsedTa) review.push('TA con formato no estándar (use 120/80)');
+          else if (parsedTa.sys >= 180 || parsedTa.dia >= 110) review.push('TA elevada (≥ 180/110)');
+          else if (parsedTa.sys < 90) review.push('TA sistólica < 90');
+        }
+        const fc = numOf('fc');
+        if (fc !== null && (fc > 100 || fc < 50)) review.push('FC fuera de 50–100 lpm');
+        const tp = numOf('temp');
+        if (tp !== null && tp >= 38) review.push('temperatura ≥ 38 °C');
+        const hb = numOf('hb');
+        if (hb !== null && hb < 10) review.push('Hb < 10 g/dL');
+        const pl = numOf('plaquetas');
+        if (pl !== null && pl < 100) review.push('plaquetas < 100 ×10⁹/L');
+        const inr = numOf('inr');
+        if (inr !== null && inr > 1.5) review.push('INR > 1.5');
+        const gl = numOf('glucemia');
+        if (gl !== null && gl >= 11.1) review.push('glucemia ≥ 11.1 mmol/L');
+        const al = String(els.alergias.value || '').trim();
+        if (al && !/^(no\b|niega|ninguna|sin\b)/i.test(al)) review.push('alergias registradas');
+        const fam = String(els.familiares.value || '').trim();
+        if (/hipertermia/i.test(fam) && !/^no\b/i.test(fam)) review.push('antecedente familiar de hipertermia maligna');
+
+        return { missing: missing, review: review };
+      }
+
+      function addAlertBlock(cls, title, items) {
+        const div = document.createElement('div');
+        div.className = 'alert-block ' + cls;
+        const strong = document.createElement('strong');
+        strong.textContent = title + ' ';
+        div.appendChild(strong);
+        div.appendChild(document.createTextNode(items.join(', ') + '.'));
+        alertBanner.appendChild(div);
+      }
+
+      function updateAlerts() {
+        const r = computeAlerts();
+        alertBanner.textContent = '';
+        const badge = document.getElementById('previewBadge');
+        const total = r.missing.length + r.review.length;
+        badge.textContent = String(total);
+        badge.hidden = total === 0;
+        if (!total) { alertBanner.hidden = true; return; }
+        if (r.review.length) addAlertBlock('review', 'Revisar:', r.review);
+        if (r.missing.length) addAlertBlock('missing', 'Faltan:', r.missing);
+        const note = document.createElement('div');
+        note.className = 'alert-note';
+        note.textContent = 'Avisos orientativos; no forman parte del texto generado ni sustituyen el criterio clínico.';
+        alertBanner.appendChild(note);
+        alertBanner.hidden = false;
+      }
+
+      if (navigator.share) {
+        document.querySelectorAll('.js-share-btn').forEach(function (btn) {
+          btn.hidden = false;
+          btn.addEventListener('click', function () {
+            navigator.share({ title: 'Valoración preanestésica', text: buildPlainText() }).catch(function () {});
+          });
+        });
+      }
+
+      loadOptions();
+      if (!restoreDraft()) setToday();
+      loadDoctorInfo();
+      syncBloodChips();
+      updateAptitudVisuals();
+      updateEditBanner();
+      renderHistory();
+      renderTemplate();
+window.pep={get:function(){return Object.assign(snapshotForm(),{_id:currentRecordId})},
+set:function(d){if(d){loadSnapshot(d,d._id)}else{form.reset();currentRecordId=null;imcManualOverride=false;updateBmiTag('');syncBloodChips();updateAptitudVisuals();updateEditBanner();loadDoctorInfo();setToday()}},report:buildPlainText};
+    })();
+  </script>
+</body>
+</html>

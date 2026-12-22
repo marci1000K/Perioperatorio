@@ -1,0 +1,4163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Informe Anestésico Transoperatorio</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN SYSTEM & 100% OFFLINE TOKENS (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    :root {
+      --bg-app: #eef3f7;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #e2e8f0;
+      --primary: #0b5c73;
+      --primary-hover: #084658;
+      --primary-light: #e4f2f7;
+      --primary-border: #b3dce8;
+      --accent: #0f766e;
+      --accent-light: #e6f6f4;
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-color: #cbd5e1;
+      --border-light: #e2e8f0;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-border: #6ee7b7;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --warning-border: #fcd34d;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.16);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* =========================================================================
+       2. HEADER & MOBILE NAVIGATION TABS
+       ========================================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-top {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background-color: var(--primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-header {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .btn-header:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .btn-header.btn-new {
+      background-color: var(--primary-light);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .btn-header.btn-new:hover {
+      background-color: #cfe7ef;
+    }
+
+    .btn-desktop-history {
+      display: none;
+    }
+
+    .badge-count {
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    /* Mobile Tabs (<960px) */
+    .mobile-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--border-light);
+      background-color: var(--bg-subtle);
+    }
+
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 46px;
+      padding: 8px 4px;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background-color: var(--bg-surface);
+    }
+
+    /* =========================================================================
+       3. WORKSPACE & PANELS
+       ========================================================================= */
+    .workspace {
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 12px 96px 12px;
+    }
+
+    .panel-view {
+      display: none;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .panel-view.active-mobile {
+      display: block;
+    }
+
+    .disclaimer-banner {
+      background-color: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: #78350f;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.4;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .disclaimer-banner strong {
+      color: #451a03;
+    }
+
+
+    /* Quick Section Navigation Bar */
+    .section-nav {
+      position: sticky;
+      top: 109px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .section-nav::-webkit-scrollbar {
+      display: none;
+    }
+    .sec-nav-btn {
+      flex: 0 0 auto;
+      min-height: 36px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .sec-nav-btn:hover {
+      background-color: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+    .sec-nav-btn.active {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    @media (min-width: 960px) {
+      .section-nav {
+        top: 69px;
+      }
+    }
+    .card[id^="sec-"] {
+      scroll-margin-top: 170px;
+    }
+    @media (min-width: 960px) {
+      .card[id^="sec-"] {
+        scroll-margin-top: 132px;
+      }
+    }
+
+    /* =========================================================================
+       4. CARDS, GRIDS & FORM INPUTS
+       ========================================================================= */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .step-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Technique Mode Selector (General / Regional / Combinada) */
+    .mode-selector {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      background-color: var(--bg-subtle);
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    .mode-btn {
+      min-height: 44px;
+      padding: 8px 6px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .mode-btn:hover {
+      background-color: var(--bg-muted);
+    }
+
+    .mode-btn.active {
+      background-color: var(--primary);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-section-hidden {
+      display: none !important;
+    }
+
+    /* Quick Action Chips */
+    .chips-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 36px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background-color: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .chip-btn:hover {
+      background-color: #cfe7ef;
+    }
+
+    .chip-btn:active {
+      transform: scale(0.98);
+    }
+
+    .chip-btn.chip-accent {
+      color: var(--accent);
+      background-color: var(--accent-light);
+      border-color: #99f6e4;
+    }
+
+    .chip-btn.chip-ok {
+      color: #065f46;
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+    }
+
+    .grid-2, .grid-3, .grid-4, .grid-5 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 481px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid-5 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .span-2 {
+        grid-column: span 2;
+      }
+      .span-3 {
+        grid-column: span 3;
+      }
+    }
+
+    @media (min-width: 720px) {
+      .grid-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .grid-5 {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+      .span-4 {
+        grid-column: span 4;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .auto-pill {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--accent);
+      background-color: var(--accent-light);
+      border: 1px solid #99f6e4;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .manual-pill {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--warning);
+      background-color: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    /* >=16px font-size to prevent iOS/Android zoom on focus */
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    textarea {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      min-height: 46px;
+      padding: 9px 12px;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      color: var(--text-main);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(11, 92, 115, 0.14);
+    }
+
+    input.calc-field {
+      background-color: #f0fdfa;
+      border-color: #99f6e4;
+      font-weight: 700;
+      color: #0f5132;
+    }
+
+    textarea {
+      min-height: 74px;
+      resize: vertical;
+    }
+
+    .input-with-btn {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .input-with-btn input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .btn-inline {
+      min-height: 46px;
+      padding: 0 11px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      background-color: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-inline:hover {
+      background-color: #cfe7ef;
+    }
+
+    .sub-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sub-box-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .sub-box-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+    }
+
+    /* Clinical Assistant Box (Weight-based helpers & balance summary) */
+    .assistant-box {
+      background-color: #f2f9fb;
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .assistant-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .assistant-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .balance-banner {
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .balance-val {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .balance-pos {
+      color: var(--primary);
+    }
+
+    .balance-neg {
+      color: var(--warning);
+    }
+
+    /* Incident Alert State */
+    .incident-alert-box {
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .incident-alert-box.warn {
+      display: block;
+      background-color: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: #78350f;
+    }
+
+    .incident-alert-box.crit {
+      display: block;
+      background-color: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: #991b1b;
+    }
+
+    /* =========================================================================
+       4B. MEDICATION STRUCTURED ROWS (FARMACO + DOSIS + VIA + HORARIO)
+       ========================================================================= */
+    .med-category-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .med-cat-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .med-cat-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .med-rows-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .med-empty-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 2px 0;
+    }
+
+    .med-entry-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .med-entry-top {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .med-entry-bottom {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      align-items: end;
+    }
+
+    @media (min-width: 481px) {
+      .med-entry-top {
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      }
+      .med-entry-bottom {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr) auto;
+      }
+    }
+
+    .med-mini-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .med-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .btn-med-boost {
+      min-height: 46px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background-color: var(--accent-light);
+      border: 1px solid #99f6e4;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-med-boost:hover {
+      background-color: #ccfbf1;
+    }
+
+    .btn-med-del {
+      min-width: 44px;
+      min-height: 46px;
+      padding: 0 10px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--danger);
+      background-color: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-med-del:hover {
+      background-color: #fee2e2;
+    }
+
+    .btn-add-med {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      background-color: var(--bg-surface);
+      border: 1px dashed var(--primary);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      align-self: flex-start;
+    }
+
+    .btn-add-med:hover {
+      background-color: var(--primary-light);
+    }
+
+    .med-totals-bar {
+      background-color: #f0f9ff;
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .med-totals-bar.visible {
+      display: flex;
+    }
+
+    .med-totals-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .med-total-pill {
+      font-size: 12px;
+      font-weight: 700;
+      background-color: #ffffff;
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* =========================================================================
+       4C. TEMPORAL HEMODYNAMIC TIMELINE & CHART
+       ========================================================================= */
+    .hemo-add-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hemo-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface);
+    }
+
+    .hemo-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 540px;
+    }
+
+    .hemo-table th,
+    .hemo-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .hemo-table th {
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .hemo-table td.hemo-time {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .hemo-minmax-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+    }
+
+    .minmax-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .minmax-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .minmax-val {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .hemo-chart-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hemo-chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hemo-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .chart-svg-container {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .chart-svg-container svg {
+      width: 100%;
+      height: auto;
+      min-width: 480px;
+      display: block;
+    }
+
+    .checkbox-inline-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background-color: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .checkbox-inline-toggle input {
+      width: 18px;
+      height: 18px;
+      min-height: auto;
+      accent-color: var(--primary);
+    }
+
+    /* =========================================================================
+       5. PREVIEW PANEL & ACTIONS
+       ========================================================================= */
+    .preview-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .preview-header {
+      background-color: #1e293b;
+      color: #ffffff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .preview-header h2 {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-pill {
+      font-size: 11px;
+      font-weight: 700;
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .preview-desktop-actions {
+      display: none;
+    }
+
+    .preview-body {
+      padding: 10px;
+      background-color: #0f172a;
+    }
+
+    textarea#outputText {
+      width: 100%;
+      min-width: 0;
+      height: calc(100vh - 220px);
+      min-height: 420px;
+      background-color: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-y: auto;
+      resize: vertical;
+    }
+
+    /* =========================================================================
+       6. HISTORY PANEL & BACKUP TOOLS
+       ========================================================================= */
+    .history-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .history-toolbar {
+      padding: 12px 14px;
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-io-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .history-list {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-empty {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .history-item {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      background-color: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .history-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .history-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background-color: var(--bg-muted);
+      color: var(--text-secondary);
+    }
+
+    .status-pill.ok {
+      background-color: var(--success-bg);
+      color: #065f46;
+      border: 1px solid var(--success-border);
+    }
+
+    .status-pill.alert {
+      background-color: var(--warning-bg);
+      color: #92400e;
+      border: 1px solid var(--warning-border);
+    }
+
+    .history-item-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border-light);
+      padding-top: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .history-date-saved {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .history-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-sm.load {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-sm.del {
+      color: var(--danger);
+      border-color: var(--danger-border);
+      background-color: var(--danger-bg);
+    }
+
+    /* =========================================================================
+       7. STICKY BOTTOM BAR & DESKTOP SPLIT VIEW (>=960px)
+       ========================================================================= */
+    .mobile-bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
+      padding: 8px 10px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 46px;
+      padding: 8px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius-sm);
+      color: #ffffff;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .action-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-copy {
+      background-color: var(--primary);
+    }
+
+    .btn-copy:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-download {
+      background-color: #1e293b;
+    }
+
+    .btn-download:hover {
+      background-color: #0f172a;
+    }
+
+    .btn-save {
+      background-color: var(--success);
+    }
+
+    .btn-save:hover {
+      background-color: #047857;
+    }
+
+    @media (min-width: 960px) {
+      .brand-sub {
+        display: block;
+      }
+
+      .mobile-tabs,
+      .mobile-bottom-bar {
+        display: none;
+      }
+
+      .btn-desktop-history {
+        display: inline-flex;
+      }
+
+      .workspace {
+        padding: 18px 24px 36px 24px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+
+      #panelForm,
+      #panelPreview {
+        display: block !important;
+      }
+
+      #panelPreview {
+        position: sticky;
+        top: 74px;
+      }
+
+      .preview-desktop-actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        padding: 10px;
+        background-color: var(--bg-subtle);
+        border-bottom: 1px solid var(--border-light);
+      }
+
+      textarea#outputText {
+        height: calc(100vh - 210px);
+        min-height: 540px;
+      }
+
+      #panelHistory {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background-color: rgba(15, 23, 42, 0.5);
+        justify-content: flex-end;
+      }
+
+      #panelHistory.desktop-open {
+        display: flex;
+      }
+
+      #panelHistory .history-card {
+        width: 100%;
+        max-width: 480px;
+        height: 100%;
+        border-radius: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      #panelHistory .history-list {
+        flex: 1;
+        overflow-y: auto;
+      }
+    }
+
+    /* =========================================================================
+       8. MODAL & TOAST
+       ========================================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background-color: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-md);
+      max-width: 390px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      min-height: auto;
+      accent-color: var(--primary);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 80;
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (min-width: 960px) {
+      .toast {
+        bottom: 24px;
+        left: auto;
+        right: 24px;
+        transform: translateY(20px);
+      }
+      .toast.show {
+        transform: translateY(0);
+      }
+    }
+  </style>
+<style>:root{--primary:#4b4a9e;--primary-hover:#4b4a9e;--primary-light:#eeeefa;--primary-border:#cfcef0;--bg-app:#f2f5f7;--radius-sm:12px;--radius-md:18px}.card{box-shadow:none}.card-header{background:var(--primary-light)}input,select,textarea{border-radius:12px}button:focus-visible{outline:3px solid #4b4a9e}</style></head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">Informe Anestésico Transoperatorio</div>
+          <div class="brand-sub">Versión 7 • General / Regional • Edición con Sobrescritura en Historial</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btnDesktopHistory" class="btn-header btn-desktop-history">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Historial</span>
+          <span id="desktopHistoryBadge" class="badge-count">0</span>
+        </button>
+
+        <button type="button" id="btnNewCase" class="btn-header btn-new">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Nuevo Caso</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MOBILE TABS (<960px) -->
+    <nav class="mobile-tabs" role="tablist" aria-label="Vistas principales">
+      <button type="button" class="tab-btn active" data-tab="panelForm" role="tab" aria-selected="true">
+        Formulario
+      </button>
+      <button type="button" class="tab-btn" data-tab="panelPreview" role="tab" aria-selected="false">
+        Vista Previa
+      </button>
+      <button type="button" class="tab-btn" data-tab="panelHistory" role="tab" aria-selected="false">
+        Historial <span id="mobileHistoryBadge" class="badge-count">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace">
+
+    <!-- PANEL 1: FORMULARIO TRANSOPERATORIO -->
+    <section id="panelForm" class="panel-view active-mobile">
+
+      <div class="disclaimer-banner" role="note">
+        <span aria-hidden="true">⚕️</span>
+        <div>
+          <strong>Aviso clínico de apoyo:</strong> Los cálculos de duración, balance hídrico, volumen corriente orientativo, diuresis horaria y dosis máximas de referencia de anestésicos locales son herramientas de apoyo operativo sin conexión; verifique siempre cada decisión y cálculo con el criterio clínico y protocolos vigentes.
+        </div>
+      </div>
+
+      <nav class="section-nav" aria-label="Navegación rápida por secciones">
+        <button type="button" class="sec-nav-btn active" data-sec="sec-1">1. Identificación</button>
+        <button type="button" class="sec-nav-btn" data-sec="sec-2">2. Cronología y Técnica</button>
+        <button type="button" class="sec-nav-btn" data-sec="sec-3">3. Fármacos</button>
+        <button type="button" class="sec-nav-btn" data-sec="sec-4">4. Hemodinamia / Balance</button>
+        <button type="button" class="sec-nav-btn" data-sec="sec-5">5. Emersión y Destino</button>
+        <button type="button" class="sec-nav-btn" data-sec="sec-6">6. Anestesiólogo</button>
+      </nav>
+
+      <form id="transopForm" class="form-stack" autocomplete="off">
+
+        <!-- SECCION 1: IDENTIFICACION Y CIRUGIA -->
+        <div id="sec-1" class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">1</span>
+              <h2 class="card-title">Identificación e Intervención Quirúrgica</h2>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="fecha">Fecha</label>
+                <div class="input-with-btn">
+                  <input type="date" id="fecha" />
+                  <button type="button" id="btnHoy" class="btn-inline">Hoy</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="quirofano">Quirófano</label>
+                <input type="text" id="quirofano" placeholder="Ej. Quirófano 2 / Sala 3" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="nombre">Nombre y apellidos</label>
+              <input type="text" id="nombre" placeholder="Nombre completo del paciente" />
+            </div>
+
+            <div class="grid-4">
+              <div class="field-group">
+                <label class="field-label" for="edad">Edad (años)</label>
+                <input type="number" id="edad" inputmode="numeric" min="0" max="130" placeholder="Ej. 52" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="sexo">Sexo</label>
+                <select id="sexo">
+                  <option value="">--</option>
+                  <option value="M">M</option>
+                  <option value="F">F</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="peso">Peso (kg)</label>
+                <input type="number" id="peso" inputmode="decimal" step="0.1" min="0" placeholder="Ej. 70" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="asa">ASA</label>
+                <select id="asa">
+                  <option value="">--</option>
+                  <option value="ASA I">ASA I</option>
+                  <option value="ASA II">ASA II</option>
+                  <option value="ASA III">ASA III</option>
+                  <option value="ASA IV">ASA IV</option>
+                  <option value="ASA V">ASA V</option>
+                  <option value="ASA E">ASA E</option><option value="ASA I-E">ASA I-E</option><option value="ASA II-E">ASA II-E</option><option value="ASA III-E">ASA III-E</option><option value="ASA IV-E">ASA IV-E</option><option value="ASA V-E">ASA V-E</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Ayudante clínico basado en peso -->
+            <div id="weightHelperBox" class="assistant-box">
+              <div class="assistant-title">
+                <span>📐 Asistente Rápido por Peso</span>
+                <span id="weightHelperStatus">(Ingrese peso en kg para calcular referencias)</span>
+              </div>
+              <div id="weightHelperActions" class="assistant-grid"></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="dx_preop">Diagnóstico preoperatorio</label>
+                <input type="text" id="dx_preop" placeholder="Diagnóstico previo a cirugía" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="dx_posop">
+                  <span>Diagnóstico posoperatorio</span>
+                  <button type="button" id="btnCopyDx" class="chip-btn" style="min-height:28px;padding:2px 8px;font-size:11px;">= Copiar Preop</button>
+                </label>
+                <input type="text" id="dx_posop" placeholder="Diagnóstico final tras cirugía" />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="intervencion">Intervención realizada</label>
+                <input type="text" id="intervencion" placeholder="Procedimiento quirúrgico efectuado" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="caracter">Carácter</label>
+                <select id="caracter">
+                  <option value="">Seleccionar...</option>
+                  <option value="Electiva">Electiva</option>
+                  <option value="Urgencia">Urgencia</option>
+                  <option value="Emergencia">Emergencia</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="cirujanos">Cirujano(s)</label>
+                <input type="text" id="cirujanos" placeholder="Cirujano principal / ayudante" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="anestesiologos_equipo">Anestesiólogo(s)</label>
+                <input type="text" id="anestesiologos_equipo" placeholder="Equipo anestésico en sala" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCION 2: CRONOLOGIA Y TECNICA ANESTESICA -->
+        <div id="sec-2" class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">2</span>
+              <h2 class="card-title">Cronología y Técnica Anestésica</h2>
+            </div>
+            <div class="chips-bar">
+              <button type="button" id="chipFinRapido" class="chip-btn chip-accent">⏱ Marcar Fin y Egreso Rápido</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- Selector de Modalidad Anestésica -->
+            <div class="field-group">
+              <label class="field-label">Modalidad Anestésica Principal</label>
+              <div class="mode-selector" role="group" aria-label="Tipo de anestesia">
+                <button type="button" class="mode-btn active" data-mode="general">Anestesia General</button>
+                <button type="button" class="mode-btn" data-mode="regional">Anestesia Regional</button>
+                <button type="button" class="mode-btn" data-mode="combinada">Combinada (Gen + Reg)</button>
+              </div>
+              <input type="hidden" id="tipo_anestesia" value="general" />
+            </div>
+
+            <div class="sub-box">
+              <div class="sub-box-title">Tiempos y Duración Automática</div>
+              <div class="grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="t_inicio_anes">Inicio anestesia</label>
+                  <div class="input-with-btn">
+                    <input type="time" id="t_inicio_anes" />
+                    <button type="button" class="btn-inline js-now-btn" data-target="t_inicio_anes">Ahora</button>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="t_inicio_cir">Inicio cirugía</label>
+                  <div class="input-with-btn">
+                    <input type="time" id="t_inicio_cir" />
+                    <button type="button" class="btn-inline js-now-btn" data-target="t_inicio_cir">Ahora</button>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="t_fin_cir">Fin cirugía</label>
+                  <div class="input-with-btn">
+                    <input type="time" id="t_fin_cir" />
+                    <button type="button" class="btn-inline js-now-btn" data-target="t_fin_cir">Ahora</button>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="t_fin_anes">Fin anestesia</label>
+                  <div class="input-with-btn">
+                    <input type="time" id="t_fin_anes" />
+                    <button type="button" class="btn-inline js-now-btn" data-target="t_fin_anes">Ahora</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="dur_cir">
+                    <span>Duración cirugía</span>
+                    <span id="tagDurCir" class="auto-pill">Auto</span>
+                  </label>
+                  <input type="text" id="dur_cir" class="calc-field" placeholder="Ej. 1h 25min" />
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="dur_anes">
+                    <span>Duración anestesia</span>
+                    <span id="tagDurAnes" class="auto-pill">Auto</span>
+                  </label>
+                  <input type="text" id="dur_anes" class="calc-field" placeholder="Ej. 1h 45min" />
+                </div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label">
+                <label for="monitorizacion">Monitorización</label>
+                <button type="button" id="chipMonStd" class="chip-btn" style="min-height:28px;padding:2px 8px;font-size:11px;">+ Monitorización estándar</button>
+              </div>
+              <input type="text" id="monitorizacion" placeholder="ECG continuo, PANI, SpO2, EtCO2, Temperatura..." />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="tecnica_aplicada">Técnica anestésica aplicada (Descripción)</label>
+              <input type="text" id="tecnica_aplicada" placeholder="Anestesia general balanceada / TIVA / Raquídea / Bloqueo..." />
+            </div>
+
+            <!-- SECCION CONDICIONAL: ANESTESIA GENERAL -->
+            <div id="secGeneral" class="sub-box">
+              <div class="sub-box-header">
+                <span class="sub-box-title">🔹 Anestesia General — Inducción, Mantenimiento y Vía Aérea</span>
+                <div class="chips-bar">
+                  <button type="button" id="chipExtNow" class="chip-btn">⏱ Extubación: Ahora</button>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="induccion_sedacion">Inducción anestésica</label>
+                  <input type="text" id="induccion_sedacion" placeholder="Secuencia rápida / Clásica / Inhalatoria..." />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="mantenimiento">Mantenimiento</label>
+                  <input type="text" id="mantenimiento" placeholder="Sevoflurano / Isoflurano / Propofol-Remifentanilo..." />
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="va_disp">Dispositivo de vía aérea</label>
+                  <input type="text" id="va_disp" placeholder="TOT / Mascarilla laríngea / Espontánea" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="va_calibre">Calibre / No.</label>
+                  <input type="text" id="va_calibre" placeholder="Ej. 7.5 mm / ML #4" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="va_cormack">Laringoscopia (Cormack)</label>
+                  <select id="va_cormack">
+                    <option value="">--</option>
+                    <option value="I">I</option>
+                    <option value="II">II</option>
+                    <option value="III">III</option>
+                    <option value="IV">IV</option>
+                    <option value="No aplica">No aplica</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="va_intentos">Intentos</label>
+                  <input type="text" id="va_intentos" placeholder="Ej. 1" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="va_fijacion">Fijación (cm)</label>
+                  <input type="text" id="va_fijacion" placeholder="Ej. 21" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="va_neumo">Neumotaponamiento</label>
+                  <input type="text" id="va_neumo" placeholder="Inflado / 20-25 cmH2O" />
+                </div>
+                <div class="field-group span-2">
+                  <label class="field-label" for="va_extubacion">Extubación</label>
+                  <div class="input-with-btn">
+                    <input type="text" id="va_extubacion" placeholder="Hora y condiciones de extubación / retiro de dispositivo" />
+                    <button type="button" id="btnExtTime" class="btn-inline">Hora</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECCION CONDICIONAL: ANESTESIA REGIONAL -->
+            <div id="secRegional" class="sub-box mode-section-hidden">
+              <div class="sub-box-header">
+                <span class="sub-box-title">🔸 Anestesia Regional — Bloqueo / Técnica Regional</span>
+                <div class="chips-bar">
+                  <button type="button" id="chipSubaracnoideo" class="chip-btn chip-accent">+ Subaracnoideo</button>
+                  <button type="button" id="chipEcoBloqueo" class="chip-btn chip-accent">+ Guía US</button>
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="reg_sitio">Abordaje / Sitio</label>
+                  <input type="text" id="reg_sitio" placeholder="L3-L4 / Interescalénico / TAP..." />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="reg_guia">Guía (US / NE)</label>
+                  <input type="text" id="reg_guia" placeholder="Ultrasonido / Neuroestimulador / Referencias" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="reg_aguja">Aguja / Catéter</label>
+                  <input type="text" id="reg_aguja" placeholder="Whitacre 25G / Tuohy 18G + catéter..." />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="reg_farmaco">Fármaco / Vol / Conc</label>
+                  <input type="text" id="reg_farmaco" placeholder="Ej. Bupivacaína 0.5% 12 mg + fentanilo..." />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="reg_latencia">Latencia / Nivel de Bloqueo</label>
+                  <input type="text" id="reg_latencia" placeholder="Bloqueo sensitivo y motor adecuado a nivel..." />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="reg_sedacion">Sedación asociada / O2 suplementario</label>
+                  <input type="text" id="reg_sedacion" placeholder="Ej. Midazolam 2 mg IV + cánula nasal 3 L/min" />
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="posicion">Posición quirúrgica y protección</label>
+                <input type="text" id="posicion" placeholder="Decúbito supino, puntos de presión protegidos..." />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="accesos_sondas">Accesos vasculares y sondas</label>
+                <input type="text" id="accesos_sondas" placeholder="AVP #18G MSI, sonda vesical, SNG..." />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCION 3: FARMACOS ADMINISTRADOS -->
+        <div id="sec-3" class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">3</span>
+              <h2 class="card-title">Fármacos Administrados (Dosis, Vía y Horario)</h2>
+            </div>
+            <div class="chips-bar">
+              <button type="button" id="chipAntiemetico" class="chip-btn chip-accent">+ Profilaxis NVPO</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- Resumen acumulado automático por fármaco -->
+            <div id="medTotalsBar" class="med-totals-bar" role="status">
+              <div class="assistant-title">💊 Resumen de Dosis Acumuladas por Fármaco</div>
+              <div id="medTotalsChips" class="med-totals-chips"></div>
+            </div>
+
+            <!-- Contenedor dinámico de las 8 categorías farmacológicas -->
+            <div id="medCategoriesContainer" class="form-stack"></div>
+
+            <!-- Referencia de anestésicos locales por peso -->
+            <div id="laCalcHelper" class="assistant-box"></div>
+
+            <!-- Datalist compartido de vías de administración -->
+            <datalist id="routesList">
+              <option value="IV"></option>
+              <option value="IV bolo"></option>
+              <option value="IV infusión"></option>
+              <option value="Subaracnoidea"></option>
+              <option value="Epidural"></option>
+              <option value="Perineural"></option>
+              <option value="Infiltración local"></option>
+              <option value="IM"></option>
+              <option value="SC"></option>
+              <option value="Inhalatoria"></option>
+              <option value="Tópica / Mucosa"></option>
+              <option value="VO"></option>
+              <option value="Rectal"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <!-- SECCION 4: REGISTRO TEMPORAL HEMODINAMICO, VENTILACION Y BALANCE HIDRICO -->
+        <div id="sec-4" class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">4</span>
+              <h2 class="card-title">Hemodinamia Temporal, Ventilación y Balance</h2>
+            </div>
+            <div class="chips-bar">
+              <button type="button" id="chipVentEstable" class="chip-btn chip-accent">+ VCV estable</button>
+            </div>
+          </div>
+          <div class="card-body">
+
+            <!-- REGISTRO TEMPORAL DE SIGNOS VITALES -->
+            <div class="hemo-add-panel">
+              <div class="sub-box-header">
+                <span class="sub-box-title">⏱ Registro Temporal de Signos Vitales</span>
+                <button type="button" id="btnHemoNow" class="chip-btn">Hora actual</button>
+              </div>
+              <div class="grid-5">
+                <div class="field-group">
+                  <label class="field-label" for="h_time">Hora</label>
+                  <input type="time" id="h_time" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="h_pas">PAS (mmHg)</label>
+                  <input type="number" id="h_pas" inputmode="numeric" placeholder="120" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="h_pad">PAD (mmHg)</label>
+                  <input type="number" id="h_pad" inputmode="numeric" placeholder="75" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="h_fc">FC (lpm)</label>
+                  <input type="number" id="h_fc" inputmode="numeric" placeholder="72" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="h_spo2">SpO2 (%)</label>
+                  <input type="number" id="h_spo2" inputmode="numeric" min="0" max="100" placeholder="99" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="h_etco2">EtCO2 (mmHg)</label>
+                  <input type="number" id="h_etco2" inputmode="numeric" placeholder="35" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="h_temp">Temp (°C)</label>
+                  <input type="number" id="h_temp" inputmode="decimal" step="0.1" placeholder="36.5" />
+                </div>
+                <div class="field-group span-2" style="justify-content:flex-end;">
+                  <button type="button" id="btnAddHemoPoint" class="action-btn btn-copy" style="width:100%;">+ Registrar Toma</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- TABLA DE TOMAS REGISTRADAS -->
+            <div class="hemo-table-wrap">
+              <table class="hemo-table" id="hemoTable">
+                <thead>
+                  <tr>
+                    <th>Hora</th>
+                    <th>TA (PAS/PAD)</th>
+                    <th>TAM</th>
+                    <th>FC</th>
+                    <th>SpO2</th>
+                    <th>EtCO2</th>
+                    <th>Temp</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="hemoTableBody">
+                  <tr><td colspan="8" style="color:var(--text-muted);font-style:italic;padding:12px;">Sin tomas registradas aún.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- RESUMEN AUTOMATICO MINIMOS Y MAXIMOS -->
+            <div class="sub-box">
+              <div class="sub-box-title">📊 Mínimos y Máximos Automáticos (Según Registros)</div>
+              <div id="hemoMinMaxGrid" class="hemo-minmax-grid"></div>
+            </div>
+
+            <!-- GRAFICO HEMODINAMICO OFFLINE (SVG) -->
+            <div class="hemo-chart-box">
+              <div class="hemo-chart-header">
+                <span class="sub-box-title">📈 Tendencia Gráfica Hemodinámica</span>
+                <div class="chips-bar">
+                  <label class="checkbox-inline-toggle">
+                    <input type="checkbox" id="chkIncludeHemoTable" checked />
+                    <span>Incluir tabla en copia</span>
+                  </label>
+                  <label class="checkbox-inline-toggle">
+                    <input type="checkbox" id="chkIncludeHemoGraph" checked />
+                    <span>Incluir gráfico (foto PNG)</span>
+                  </label>
+                </div>
+              </div>
+              <div class="chips-bar">
+                <button type="button" id="btnCopyGraphPng" class="chip-btn chip-accent">🖼️ Copiar solo gráfico (PNG)</button>
+                <button type="button" id="btnDownloadGraphPng" class="chip-btn">⬇️ Descargar gráfico (.png)</button>
+              </div>
+              <div class="hemo-legend">
+                <span class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span>PAS</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#ea580c;"></span>PAD</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#0b5c73;"></span>FC</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#059669;"></span>SpO2</span>
+              </div>
+              <div id="hemoChartContainer" class="chart-svg-container">
+                <div style="text-align:center;color:var(--text-muted);font-size:13px;padding:18px;">Agregue al menos 1 toma para visualizar la curva temporal.</div>
+              </div>
+            </div>
+
+            <!-- RANGOS MANUALES (SINCRONIZADOS AUTOMATICAMENTE CON MIN/MAX) -->
+            <div class="sub-box">
+              <div class="sub-box-title">Rango de Signos Vitales (Resumen para Informe)</div>
+              <div class="grid-3">
+                <div class="field-group">
+                  <label class="field-label" for="sv_ta">TA (mmHg)</label>
+                  <input type="text" id="sv_ta" placeholder="Ej. 110-135 / 65-80" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="sv_fc">FC (lpm)</label>
+                  <input type="text" id="sv_fc" placeholder="Ej. 62-84" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="sv_spo2">SpO2 (%)</label>
+                  <input type="text" id="sv_spo2" placeholder="Ej. 98-100" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="sv_etco2">EtCO2 (mmHg)</label>
+                  <input type="text" id="sv_etco2" placeholder="Ej. 32-38" />
+                </div>
+                <div class="field-group span-2">
+                  <label class="field-label" for="sv_temp">Temp (°C)</label>
+                  <input type="text" id="sv_temp" placeholder="Ej. 36.2-36.7" />
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-box">
+              <div class="sub-box-title">Parámetros Ventilatorios</div>
+              <div class="grid-3">
+                <div class="field-group">
+                  <label class="field-label" for="v_modo">Modo</label>
+                  <input type="text" id="v_modo" placeholder="VCV / PCV / Espontánea" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="v_vt">Vt (mL)</label>
+                  <input type="text" id="v_vt" inputmode="decimal" placeholder="Ej. 480" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="v_fr">FR (rpm)</label>
+                  <input type="text" id="v_fr" inputmode="numeric" placeholder="Ej. 12" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="v_peep">PEEP (cmH2O)</label>
+                  <input type="text" id="v_peep" inputmode="decimal" placeholder="Ej. 5" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="v_fio2">FiO2 (%)</label>
+                  <input type="text" id="v_fio2" inputmode="decimal" placeholder="Ej. 50" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="v_presiones">Presión pico/meseta (cmH2O)</label>
+                  <input type="text" id="v_presiones" placeholder="Ej. 16 / 13" />
+                </div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="gasometria">Gasometría / Laboratorios intraoperatorios</label>
+              <input type="text" id="gasometria" placeholder="Lactato, Hb, gases, electrolitos o No tomados" />
+            </div>
+
+            <!-- Ingresos -->
+            <div class="sub-box">
+              <div class="sub-box-title">Ingresos de Líquidos (mL)</div>
+              <div class="grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="ing_crist">Cristaloides (mL)</label>
+                  <input type="number" id="ing_crist" inputmode="numeric" step="1" min="0" placeholder="0" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="ing_col">Coloides (mL)</label>
+                  <input type="number" id="ing_col" inputmode="numeric" step="1" min="0" placeholder="0" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="ing_hemo">Hemoderivados (mL)</label>
+                  <input type="number" id="ing_hemo" inputmode="numeric" step="1" min="0" placeholder="0" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="ing_med">Medicación / Otros (mL)</label>
+                  <input type="number" id="ing_med" inputmode="numeric" step="1" min="0" placeholder="0" />
+                </div>
+                <div class="field-group span-2">
+                  <label class="field-label" for="ing_total">
+                    <span>Total ingresos (mL)</span>
+                    <span id="tagIngTotal" class="auto-pill">Auto</span>
+                  </label>
+                  <input type="text" id="ing_total" class="calc-field" placeholder="0" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Egresos -->
+            <div class="sub-box">
+              <div class="sub-box-title">Egresos de Líquidos (mL)</div>
+              <div class="grid-3">
+                <div class="field-group">
+                  <label class="field-label" for="egr_sangre">Sangrado estimado (mL)</label>
+                  <input type="number" id="egr_sangre" inputmode="numeric" step="1" min="0" placeholder="0" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="egr_diuresis">Diuresis (mL)</label>
+                  <input type="number" id="egr_diuresis" inputmode="numeric" step="1" min="0" placeholder="0" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="egr_otros">Otros drenajes/asp. (mL)</label>
+                  <input type="number" id="egr_otros" inputmode="numeric" step="1" min="0" placeholder="0" />
+                </div>
+                <div class="field-group span-3">
+                  <label class="field-label" for="egr_total">
+                    <span>Total egresos (mL)</span>
+                    <span id="tagEgrTotal" class="auto-pill">Auto</span>
+                  </label>
+                  <input type="text" id="egr_total" class="calc-field" placeholder="0" />
+                </div>
+              </div>
+              <div id="diuresisRateInfo" class="assistant-box" style="display:none;"></div>
+            </div>
+
+            <!-- Balance hidrico -->
+            <div class="balance-banner" id="balanceBanner">
+              <div>
+                <div class="field-label" style="margin-bottom:4px;">
+                  <label for="balance_hidrico">Balance hídrico aproximado (mL)</label>
+                  <span id="tagBalance" class="auto-pill">Auto</span>
+                </div>
+                <input type="text" id="balance_hidrico" class="calc-field" style="max-width:220px;" placeholder="0 mL" />
+              </div>
+              <div id="balanceSummaryText" class="balance-val balance-pos">0 mL</div>
+            </div>
+
+            <!-- Incidentes -->
+            <div class="sub-box">
+              <div class="sub-box-header">
+                <span class="sub-box-title">Estado e Incidentes Transoperatorios</span>
+                <div class="chips-bar">
+                  <button type="button" id="chipSinIncidentes" class="chip-btn chip-ok">✓ Sin incidentes</button>
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="estado_incidentes">Estado de incidentes</label>
+                  <select id="estado_incidentes">
+                    <option value="">Seleccionar...</option>
+                    <option value="Sin incidentes">Sin incidentes</option>
+                    <option value="Incidente leve resuelto">Incidente leve resuelto</option>
+                    <option value="Evento adverso / complicacion">Evento adverso / complicacion</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="incidentes_detalle">Incidentes / Complicaciones transoperatorias</label>
+                  <input type="text" id="incidentes_detalle" placeholder="Detalle o 'Sin incidentes transoperatorios'" />
+                </div>
+              </div>
+              <div id="incidentAlertBox" class="incident-alert-box"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCION 5: EMERSION, DESTINO E INDICACIONES INMEDIATAS -->
+        <div id="sec-5" class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">5</span>
+              <h2 class="card-title">Emersión, Destino e Indicaciones Inmediatas</h2>
+            </div>
+            <div class="chips-bar">
+              <button type="button" id="chipEmersionStd" class="chip-btn chip-accent">+ Emersión estándar</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="field-group">
+              <label class="field-label" for="estado_egreso">Estado al egreso de quirófano</label>
+              <input type="text" id="estado_egreso" placeholder="Extubado, despierto, ventilando espontáneamente..." />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="destino_posop">Destino posoperatorio</label>
+              <select id="destino_posop">
+                <option value="">Seleccionar o escribir...</option>
+                <option value="URPA / Recuperacion">URPA / Recuperacion</option>
+                <option value="UCI / Terapia intensiva">UCI / Terapia intensiva</option>
+                <option value="Sala de hospitalizacion">Sala de hospitalizacion</option>
+                <option value="Ambulatorio / Alta a domicilio">Ambulatorio / Alta a domicilio</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="indicaciones_inmediatas">Indicaciones posoperatorias inmediatas</label>
+              <textarea id="indicaciones_inmediatas" rows="3" placeholder="Oxigenoterapia, analgesia, antieméticos, vigilancia hemodinámica, controles..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCION 6: ANESTESIOLOGO ACTUANTE -->
+        <div id="sec-6" class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">6</span>
+              <h2 class="card-title">Anestesiólogo Actuante</h2>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="anestesiologo_actuante">Dr./Dra.</label>
+                <input type="text" id="anestesiologo_actuante" placeholder="Nombre y apellidos" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="registro_med">Registro</label>
+                <input type="text" id="registro_med" placeholder="Número de registro" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </form>
+    </section>
+
+    <!-- PANEL 2: VISTA PREVIA -->
+    <aside id="panelPreview" class="panel-view">
+      <div class="preview-card">
+        <div class="preview-header">
+          <h2>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Informe Generado (Versión 7)</span>
+          </h2>
+          <span class="live-pill">Tiempo real</span>
+        </div>
+
+        <div class="preview-desktop-actions">
+          <button type="button" class="action-btn btn-copy js-copy-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Copiar Texto</span>
+          </button>
+
+          <button type="button" class="action-btn btn-download js-download-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Guardar .txt</span>
+          </button>
+
+          <button type="button" class="action-btn btn-save js-save-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span>Guardar Historial</span>
+          </button>
+        </div>
+
+        <div class="preview-body">
+          <textarea id="outputText" readonly aria-label="Informe anestésico transoperatorio en texto plano"></textarea>
+        </div>
+      </div>
+    </aside>
+
+    <!-- PANEL 3: HISTORIAL LOCAL & RESPALDO JSON -->
+    <section id="panelHistory" class="panel-view">
+      <div class="history-card">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <h2 class="card-title">Historial de Casos (Local)</h2>
+          </div>
+          <div class="chips-bar">
+            <button type="button" id="btnCloseDesktopHistory" class="btn-sm btn-desktop-history">Cerrar</button>
+          </div>
+        </div>
+
+        <div class="history-toolbar">
+          <input type="text" id="historySearch" placeholder="Buscar por paciente, cirugía, fecha o estado..." />
+          <div class="history-io-row">
+            <button type="button" id="btnExportJson" class="btn-sm">Exportar Respaldo JSON</button>
+            <button type="button" id="btnImportJsonTrigger" class="btn-sm">Importar JSON</button>
+            <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+          </div>
+        </div>
+
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MOBILE STICKY BOTTOM BAR (<960px) -->
+  <footer class="mobile-bottom-bar" role="region" aria-label="Acciones rápidas">
+    <button type="button" class="action-btn btn-copy js-copy-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <span>Copiar Texto</span>
+    </button>
+
+    <button type="button" class="action-btn btn-download js-download-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Guardar .txt</span>
+    </button>
+
+    <button type="button" class="action-btn btn-save js-save-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      <span>Guardar Historial</span>
+    </button>
+  </footer>
+
+  <!-- MODAL: NUEVO CASO -->
+  <div id="newCaseModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="newCaseTitle">
+    <div class="modal-box">
+      <h3 id="newCaseTitle" class="modal-title">Iniciar Nuevo Caso Transoperatorio</h3>
+      <p class="modal-desc">Se limpiarán los campos del caso actual para comenzar un nuevo informe.</p>
+      <label class="checkbox-row">
+        <input type="checkbox" id="chkKeepAnesth" checked />
+        <span>Conservar Anestesiólogo actuante y Registro</span>
+      </label>
+      <div class="modal-actions">
+        <button type="button" id="btnCancelNewCase" class="btn-sm">Cancelar</button>
+        <button type="button" id="btnConfirmNewCase" class="btn-sm load">Limpiar caso</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. CONSTANTS & ELEMENT REGISTRY
+      // =========================================================================
+      const STORAGE_HISTORY = 'transop_v3_history_v1'; // Preserva historial existente
+      const STORAGE_DOCTOR = 'transop_v3_doctor_v1';
+
+      const allIds = [
+        'fecha', 'quirofano', 'nombre', 'edad', 'sexo', 'peso', 'asa',
+        'dx_preop', 'dx_posop', 'intervencion', 'caracter', 'cirujanos', 'anestesiologos_equipo',
+        'tipo_anestesia',
+        't_inicio_anes', 't_inicio_cir', 't_fin_cir', 't_fin_anes', 'dur_cir', 'dur_anes',
+        'monitorizacion', 'tecnica_aplicada', 'induccion_sedacion',
+        'reg_sitio', 'reg_guia', 'reg_aguja', 'reg_farmaco', 'reg_latencia', 'reg_sedacion',
+        'mantenimiento',
+        'va_disp', 'va_calibre', 'va_cormack', 'va_intentos', 'va_fijacion', 'va_neumo', 'va_extubacion',
+        'posicion', 'accesos_sondas',
+        'sv_ta', 'sv_fc', 'sv_spo2', 'sv_etco2', 'sv_temp',
+        'v_modo', 'v_vt', 'v_fr', 'v_peep', 'v_fio2', 'v_presiones',
+        'gasometria',
+        'ing_crist', 'ing_col', 'ing_hemo', 'ing_med', 'ing_total',
+        'egr_sangre', 'egr_diuresis', 'egr_otros', 'egr_total',
+        'balance_hidrico',
+        'estado_incidentes', 'incidentes_detalle',
+        'estado_egreso', 'destino_posop', 'indicaciones_inmediatas',
+        'anestesiologo_actuante', 'registro_med'
+      ];
+
+      const els = {};
+      allIds.forEach(function (id) {
+        els[id] = document.getElementById(id);
+      });
+
+      const form = document.getElementById('transopForm');
+      const outputText = document.getElementById('outputText');
+      const chkIncludeHemoTable = document.getElementById('chkIncludeHemoTable');
+      const chkIncludeHemoGraph = document.getElementById('chkIncludeHemoGraph');
+
+      // Temporal hemodynamic records state
+      let hemoRecords = [];
+      // Active history case ID for overwriting on save instead of duplicating
+      let activeCaseId = null;
+
+      // =========================================================================
+      // 1B. MEDICATION CATEGORIES DEFINITION & STATE
+      // =========================================================================
+      const MED_CATEGORIES = [
+        {
+          key: 'f_premed',
+          label: 'Premedicacion / Coadyuvantes',
+          suggestions: ['Midazolam', 'Dexametasona', 'Lidocaína', 'Sulfato de magnesio', 'Dexmedetomidina', 'Atropina'],
+          presets: [
+            { label: '+ Midazolam 2mg IV', drug: 'Midazolam', dose: '2 mg', route: 'IV' },
+            { label: '+ Dexametasona 8mg IV', drug: 'Dexametasona', dose: '8 mg', route: 'IV' },
+            { label: '+ Lidocaína 1mg/kg IV', drug: 'Lidocaína', dose: '', route: 'IV bolo' }
+          ]
+        },
+        {
+          key: 'f_inductores',
+          label: 'Inductores / Hipnoticos',
+          suggestions: ['Propofol', 'Etomidato', 'Ketamina', 'Tiopental', 'Midazolam'],
+          presets: [
+            { label: '+ Propofol IV', drug: 'Propofol', dose: '', route: 'IV bolo' },
+            { label: '+ Etomidato IV', drug: 'Etomidato', dose: '', route: 'IV bolo' },
+            { label: '+ Ketamina IV', drug: 'Ketamina', dose: '', route: 'IV bolo' }
+          ]
+        },
+        {
+          key: 'f_analgesicos',
+          label: 'Analgesicos / Opioides / AINES',
+          suggestions: ['Fentanilo', 'Remifentanilo', 'Morfina', 'Tramadol', 'Ketorolaco', 'Diclofenaco', 'Paracetamol', 'Metamizol'],
+          presets: [
+            { label: '+ Fentanilo IV', drug: 'Fentanilo', dose: '', route: 'IV' },
+            { label: '+ Ketorolaco 30mg IV', drug: 'Ketorolaco', dose: '30 mg', route: 'IV' },
+            { label: '+ Paracetamol 1g IV', drug: 'Paracetamol', dose: '1 g', route: 'IV infusión' },
+            { label: '+ Tramadol 100mg IV', drug: 'Tramadol', dose: '100 mg', route: 'IV' }
+          ]
+        },
+        {
+          key: 'f_bnm',
+          label: 'Bloqueadores neuromusculares',
+          suggestions: ['Rocuronio', 'Cisatracurio', 'Atracurio', 'Vecuronio', 'Succinilcolina'],
+          presets: [
+            { label: '+ Rocuronio IV', drug: 'Rocuronio', dose: '', route: 'IV bolo' },
+            { label: '+ Cisatracurio IV', drug: 'Cisatracurio', dose: '', route: 'IV bolo' },
+            { label: '+ Succinilcolina IV', drug: 'Succinilcolina', dose: '', route: 'IV bolo' }
+          ]
+        },
+        {
+          key: 'f_al',
+          label: 'Anestesicos locales',
+          suggestions: ['Bupivacaína 0.5%', 'Bupivacaína 0.5% hiperbárica', 'Ropivacaína 0.75%', 'Ropivacaína 0.2%', 'Lidocaína 2%', 'Lidocaína 1%'],
+          presets: [
+            { label: '+ Bupivacaína Subarac.', drug: 'Bupivacaína 0.5% hiperbárica', dose: '', route: 'Subaracnoidea' },
+            { label: '+ Ropivacaína Perineural', drug: 'Ropivacaína', dose: '', route: 'Perineural' },
+            { label: '+ Lidocaína Infiltración', drug: 'Lidocaína 2%', dose: '', route: 'Infiltración local' }
+          ]
+        },
+        {
+          key: 'f_vaso_hemo',
+          label: 'Vasoactivos / Hemostaticos',
+          suggestions: ['Efedrina', 'Fenilefrina', 'Norepinefrina', 'Atropina', 'Ácido tranexámico', 'Etamsilato'],
+          presets: [
+            { label: '+ Efedrina IV', drug: 'Efedrina', dose: '', route: 'IV bolo' },
+            { label: '+ Fenilefrina IV', drug: 'Fenilefrina', dose: '', route: 'IV bolo' },
+            { label: '+ Ác. Tranexámico 1g IV', drug: 'Ácido tranexámico', dose: '1 g', route: 'IV infusión' }
+          ]
+        },
+        {
+          key: 'f_antiem_otros',
+          label: 'Antiemeticos / Profilaxis / Otros',
+          suggestions: ['Ondansetrón', 'Metoclopramida', 'Cefazolina', 'Ceftriaxona', 'Metronidazol', 'Omeprazol', 'Hidrocortisona'],
+          presets: [
+            { label: '+ Ondansetrón 4mg IV', drug: 'Ondansetrón', dose: '4 mg', route: 'IV' },
+            { label: '+ Cefazolina 2g IV', drug: 'Cefazolina', dose: '2 g', route: 'IV' },
+            { label: '+ Metoclopramida 10mg IV', drug: 'Metoclopramida', dose: '10 mg', route: 'IV' }
+          ]
+        },
+        {
+          key: 'f_reversion',
+          label: 'Reversion',
+          suggestions: ['Sugammadex', 'Neostigmina + Atropina', 'Neostigmina', 'Atropina', 'Naloxona', 'Flumazenilo'],
+          presets: [
+            { label: '+ Sugammadex IV', drug: 'Sugammadex', dose: '', route: 'IV' },
+            { label: '+ Neostigmina + Atropina', drug: 'Neostigmina + Atropina', dose: '', route: 'IV' }
+          ]
+        }
+      ];
+
+      let medEntries = {};
+      function initEmptyMedState() {
+        medEntries = {};
+        MED_CATEGORIES.forEach(function (cat) {
+          medEntries[cat.key] = [];
+        });
+      }
+      initEmptyMedState();
+
+      const manualOverrides = {
+        dur_cir: false,
+        dur_anes: false,
+        ing_total: false,
+        egr_total: false,
+        balance_hidrico: false
+      };
+
+      let lastComputedDurCirMinutes = null;
+
+      // =========================================================================
+      // 2. TOAST & FORMATTING HELPERS
+      // =========================================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          t.classList.remove('show');
+        }, 2600);
+      }
+
+      function setTodayDate() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        els.fecha.value = y + '-' + m + '-' + d;
+      }
+
+      function formatDisplayDate(iso) {
+        if (!iso) return '';
+        const p = iso.split('-');
+        if (p.length !== 3) return iso;
+        return p[2] + '/' + p[1] + '/' + p[0];
+      }
+
+      function getCurrentHHMM() {
+        const now = new Date();
+        return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      }
+
+      function parseNum(val) {
+        if (val === null || val === undefined) return 0;
+        const cleaned = String(val).replace(',', '.').replace(/[^0-9.-]/g, '');
+        const n = parseFloat(cleaned);
+        return isNaN(n) ? 0 : n;
+      }
+
+      function escapeHtml(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // =========================================================================
+      // 2B. ANESTHESIA MODE SWITCHER (GENERAL / REGIONAL / COMBINADA)
+      // =========================================================================
+      function setAnesthesiaMode(mode) {
+        const valid = ['general', 'regional', 'combinada'].indexOf(mode) !== -1 ? mode : 'general';
+        els.tipo_anestesia.value = valid;
+
+        document.querySelectorAll('.mode-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-mode') === valid);
+        });
+
+        const secGen = document.getElementById('secGeneral');
+        const secReg = document.getElementById('secRegional');
+
+        if (valid === 'general') {
+          secGen.classList.remove('mode-section-hidden');
+          secReg.classList.add('mode-section-hidden');
+        } else if (valid === 'regional') {
+          secGen.classList.add('mode-section-hidden');
+          secReg.classList.remove('mode-section-hidden');
+        } else {
+          secGen.classList.remove('mode-section-hidden');
+          secReg.classList.remove('mode-section-hidden');
+        }
+        renderTemplate();
+      }
+
+      document.querySelectorAll('.mode-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setAnesthesiaMode(btn.getAttribute('data-mode'));
+        });
+      });
+
+      // =========================================================================
+      // 3. AUTOMATIC DURATION CALCULATOR (HANDLES MIDNIGHT CROSSOVER)
+      // =========================================================================
+      function computeDurationMinutes(startStr, endStr) {
+        if (!startStr || !endStr) return null;
+        const sp = startStr.split(':');
+        const ep = endStr.split(':');
+        if (sp.length < 2 || ep.length < 2) return null;
+
+        const startMin = parseInt(sp[0], 10) * 60 + parseInt(sp[1], 10);
+        let endMin = parseInt(ep[0], 10) * 60 + parseInt(ep[1], 10);
+        if (isNaN(startMin) || isNaN(endMin)) return null;
+
+        if (endMin < startMin) {
+          endMin += 24 * 60;
+        }
+        return endMin - startMin;
+      }
+
+      function formatDurationLabel(totalMins) {
+        if (totalMins === null || totalMins < 0) return '';
+        const h = Math.floor(totalMins / 60);
+        const m = totalMins % 60;
+        if (h === 0) return m + ' min';
+        if (m === 0) return h + ' h';
+        return h + ' h ' + m + ' min';
+      }
+
+      function updateOverrideBadge(inputId, badgeId) {
+        const badge = document.getElementById(badgeId);
+        if (!badge) return;
+        if (manualOverrides[inputId]) {
+          badge.textContent = 'Manual';
+          badge.className = 'manual-pill';
+        } else {
+          badge.textContent = 'Auto';
+          badge.className = 'auto-pill';
+        }
+      }
+
+      function recalculateDurations() {
+        const cirMins = computeDurationMinutes(els.t_inicio_cir.value, els.t_fin_cir.value);
+        lastComputedDurCirMinutes = cirMins;
+        if (!manualOverrides.dur_cir) {
+          els.dur_cir.value = cirMins !== null ? formatDurationLabel(cirMins) : '';
+        }
+        updateOverrideBadge('dur_cir', 'tagDurCir');
+
+        const anesMins = computeDurationMinutes(els.t_inicio_anes.value, els.t_fin_anes.value);
+        if (!manualOverrides.dur_anes) {
+          els.dur_anes.value = anesMins !== null ? formatDurationLabel(anesMins) : '';
+        }
+        updateOverrideBadge('dur_anes', 'tagDurAnes');
+
+        updateDiuresisHelper();
+      }
+
+      // =========================================================================
+      // 4. AUTOMATIC FLUID BALANCE & DIURESIS RATE
+      // =========================================================================
+      function recalculateFluidBalance() {
+        const sumIng =
+          parseNum(els.ing_crist.value) +
+          parseNum(els.ing_col.value) +
+          parseNum(els.ing_hemo.value) +
+          parseNum(els.ing_med.value);
+
+        const hasAnyIng = [els.ing_crist.value, els.ing_col.value, els.ing_hemo.value, els.ing_med.value]
+          .some(function (x) { return String(x).trim() !== ''; });
+
+        if (!manualOverrides.ing_total) {
+          els.ing_total.value = hasAnyIng ? String(Math.round(sumIng)) : '';
+        }
+        updateOverrideBadge('ing_total', 'tagIngTotal');
+
+        const sumEgr =
+          parseNum(els.egr_sangre.value) +
+          parseNum(els.egr_diuresis.value) +
+          parseNum(els.egr_otros.value);
+
+        const hasAnyEgr = [els.egr_sangre.value, els.egr_diuresis.value, els.egr_otros.value]
+          .some(function (x) { return String(x).trim() !== ''; });
+
+        if (!manualOverrides.egr_total) {
+          els.egr_total.value = hasAnyEgr ? String(Math.round(sumEgr)) : '';
+        }
+        updateOverrideBadge('egr_total', 'tagEgrTotal');
+
+        const totalIngNum = manualOverrides.ing_total ? parseNum(els.ing_total.value) : sumIng;
+        const totalEgrNum = manualOverrides.egr_total ? parseNum(els.egr_total.value) : sumEgr;
+        const netBalance = Math.round(totalIngNum - totalEgrNum);
+
+        if (!manualOverrides.balance_hidrico) {
+          if (!hasAnyIng && !hasAnyEgr && String(els.ing_total.value).trim() === '' && String(els.egr_total.value).trim() === '') {
+            els.balance_hidrico.value = '';
+          } else {
+            const sign = netBalance > 0 ? '+' : '';
+            els.balance_hidrico.value = sign + netBalance + ' mL';
+          }
+        }
+        updateOverrideBadge('balance_hidrico', 'tagBalance');
+
+        const summaryEl = document.getElementById('balanceSummaryText');
+        const signStr = netBalance > 0 ? '+' : '';
+        summaryEl.textContent = signStr + netBalance + ' mL';
+        summaryEl.className = 'balance-val ' + (netBalance < 0 ? 'balance-neg' : 'balance-pos');
+
+        updateDiuresisHelper();
+      }
+
+      function updateDiuresisHelper() {
+        const box = document.getElementById('diuresisRateInfo');
+        const peso = parseNum(els.peso.value);
+        const diuresis = parseNum(els.egr_diuresis.value);
+        const mins = lastComputedDurCirMinutes;
+
+        if (peso > 0 && diuresis > 0 && mins && mins > 0) {
+          const hours = mins / 60;
+          const rate = diuresis / (peso * hours);
+          box.style.display = 'block';
+          box.innerHTML = '<strong>Gasto urinario orientativo:</strong> ' + rate.toFixed(2) + ' mL/kg/h (calculado con ' + diuresis + ' mL, ' + peso + ' kg y ' + hours.toFixed(1) + ' h). Referencia habitual adulta: ≥ 0.5 mL/kg/h.';
+        } else {
+          box.style.display = 'none';
+        }
+      }
+
+      // =========================================================================
+      // 4B. TEMPORAL HEMODYNAMIC TIMELINE, MIN/MAX & SVG GRAPH
+      // =========================================================================
+      function computeHemoStats() {
+        const stats = {
+          pas: { min: null, max: null },
+          pad: { min: null, max: null },
+          fc: { min: null, max: null },
+          spo2: { min: null, max: null },
+          etco2: { min: null, max: null },
+          temp: { min: null, max: null }
+        };
+
+        hemoRecords.forEach(function (r) {
+          ['pas', 'pad', 'fc', 'spo2', 'etco2', 'temp'].forEach(function (k) {
+            if (r[k] !== '' && r[k] !== null && r[k] !== undefined && !isNaN(parseFloat(r[k]))) {
+              const val = parseFloat(r[k]);
+              if (stats[k].min === null || val < stats[k].min) stats[k].min = val;
+              if (stats[k].max === null || val > stats[k].max) stats[k].max = val;
+            }
+          });
+        });
+
+        return stats;
+      }
+
+      function formatRangePair(obj) {
+        if (obj.min === null || obj.max === null) return '';
+        return obj.min === obj.max ? String(obj.min) : (obj.min + '-' + obj.max);
+      }
+
+      function syncHemoRangesToInputs(stats) {
+        if (hemoRecords.length === 0) return;
+        const pasR = formatRangePair(stats.pas);
+        const padR = formatRangePair(stats.pad);
+        if (pasR || padR) els.sv_ta.value = (pasR || '--') + ' / ' + (padR || '--');
+        if (stats.fc.min !== null) els.sv_fc.value = formatRangePair(stats.fc);
+        if (stats.spo2.min !== null) els.sv_spo2.value = formatRangePair(stats.spo2);
+        if (stats.etco2.min !== null) els.sv_etco2.value = formatRangePair(stats.etco2);
+        if (stats.temp.min !== null) els.sv_temp.value = formatRangePair(stats.temp);
+      }
+
+      function renderHemoTableAndStats() {
+        // Sort chronologically
+        hemoRecords.sort(function (a, b) {
+          return (a.time || '').localeCompare(b.time || '');
+        });
+
+        const tbody = document.getElementById('hemoTableBody');
+        if (hemoRecords.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8" style="color:var(--text-muted);font-style:italic;padding:12px;">Sin tomas registradas aún.</td></tr>';
+        } else {
+          tbody.innerHTML = hemoRecords.map(function (r) {
+            let tam = '--';
+            if (r.pas !== '' && r.pad !== '' && !isNaN(r.pas) && !isNaN(r.pad)) {
+              tam = Math.round((parseFloat(r.pas) + 2 * parseFloat(r.pad)) / 3);
+            }
+            const taStr = (r.pas !== '' || r.pad !== '') ? ((r.pas !== '' ? r.pas : '--') + '/' + (r.pad !== '' ? r.pad : '--')) : '--';
+            return (
+              '<tr>' +
+                '<td class="hemo-time">' + escapeHtml(r.time || '--:--') + '</td>' +
+                '<td>' + escapeHtml(taStr) + '</td>' +
+                '<td>' + escapeHtml(String(tam)) + '</td>' +
+                '<td>' + escapeHtml(r.fc !== '' ? r.fc : '--') + '</td>' +
+                '<td>' + escapeHtml(r.spo2 !== '' ? r.spo2 + '%' : '--') + '</td>' +
+                '<td>' + escapeHtml(r.etco2 !== '' ? r.etco2 : '--') + '</td>' +
+                '<td>' + escapeHtml(r.temp !== '' ? r.temp : '--') + '</td>' +
+                '<td><button type="button" class="btn-sm del js-del-hemo" data-hid="' + escapeHtml(r.id) + '" style="min-height:30px;padding:2px 8px;">×</button></td>' +
+              '</tr>'
+            );
+          }).join('');
+        }
+
+        const stats = computeHemoStats();
+        const grid = document.getElementById('hemoMinMaxGrid');
+        const items = [
+          { label: 'PAS (mmHg)', val: formatRangePair(stats.pas) || '--' },
+          { label: 'PAD (mmHg)', val: formatRangePair(stats.pad) || '--' },
+          { label: 'FC (lpm)', val: formatRangePair(stats.fc) || '--' },
+          { label: 'SpO2 (%)', val: formatRangePair(stats.spo2) || '--' },
+          { label: 'EtCO2 (mmHg)', val: formatRangePair(stats.etco2) || '--' },
+          { label: 'Temp (°C)', val: formatRangePair(stats.temp) || '--' }
+        ];
+        grid.innerHTML = items.map(function (it) {
+          return (
+            '<div class="minmax-card">' +
+              '<div class="minmax-label">' + escapeHtml(it.label) + '</div>' +
+              '<div class="minmax-val">' + escapeHtml(it.val) + '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        renderHemoSvgChart();
+      }
+
+      function renderHemoSvgChart() {
+        const container = document.getElementById('hemoChartContainer');
+        if (hemoRecords.length === 0) {
+          container.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:13px;padding:18px;">Agregue al menos 1 toma para visualizar la curva temporal.</div>';
+          return;
+        }
+
+        const W = Math.max(540, hemoRecords.length * 76 + 80);
+        const H = 240;
+        const padL = 44;
+        const padR = 20;
+        const padT = 18;
+        const padB = 34;
+        const chartW = W - padL - padR;
+        const chartH = H - padT - padB;
+
+        // Y-axis fixed clinical scale 30 to 200
+        const yMin = 30;
+        const yMax = 200;
+        const yPos = function (val) {
+          const clamped = Math.max(yMin, Math.min(yMax, val));
+          return padT + chartH - ((clamped - yMin) / (yMax - yMin)) * chartH;
+        };
+        const xPos = function (idx) {
+          if (hemoRecords.length === 1) return padL + chartW / 2;
+          return padL + (idx / (hemoRecords.length - 1)) * chartW;
+        };
+
+        let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gráfico hemodinámico temporal">';
+        svg += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff"/>';
+
+        // Grid lines
+        [40, 60, 80, 100, 120, 140, 160, 180].forEach(function (tick) {
+          const y = yPos(tick);
+          svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="#e2e8f0" stroke-width="1"/>';
+          svg += '<text x="' + (padL - 8) + '" y="' + (y + 4) + '" font-size="10" fill="#64748b" text-anchor="end" font-family="sans-serif">' + tick + '</text>';
+        });
+
+        // X-axis labels
+        hemoRecords.forEach(function (r, i) {
+          const x = xPos(i);
+          svg += '<line x1="' + x + '" y1="' + padT + '" x2="' + x + '" y2="' + (H - padB) + '" stroke="#f1f5f9" stroke-width="1"/>';
+          svg += '<text x="' + x + '" y="' + (H - 12) + '" font-size="10" fill="#334155" font-weight="bold" text-anchor="middle" font-family="monospace">' + escapeHtml(r.time || '--') + '</text>';
+        });
+
+        const series = [
+          { key: 'pas', color: '#dc2626' },
+          { key: 'pad', color: '#ea580c' },
+          { key: 'fc', color: '#0b5c73' },
+          { key: 'spo2', color: '#059669' }
+        ];
+
+        series.forEach(function (s) {
+          const pts = [];
+          hemoRecords.forEach(function (r, i) {
+            if (r[s.key] !== '' && !isNaN(parseFloat(r[s.key]))) {
+              pts.push({ x: xPos(i), y: yPos(parseFloat(r[s.key])), v: r[s.key] });
+            }
+          });
+          if (pts.length > 1) {
+            const pathD = pts.map(function (p, idx) { return (idx === 0 ? 'M' : 'L') + p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
+            svg += '<path d="' + pathD + '" fill="none" stroke="' + s.color + '" stroke-width="2.4" stroke-linejoin="round"/>';
+          }
+          pts.forEach(function (p) {
+            svg += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4" fill="' + s.color + '" stroke="#ffffff" stroke-width="1.2"/>';
+            svg += '<text x="' + p.x.toFixed(1) + '" y="' + (p.y - 7).toFixed(1) + '" font-size="9" fill="' + s.color + '" font-weight="bold" text-anchor="middle" font-family="sans-serif">' + escapeHtml(p.v) + '</text>';
+          });
+        });
+
+        svg += '</svg>';
+        container.innerHTML = svg;
+      }
+
+      document.getElementById('btnHemoNow').addEventListener('click', function () {
+        document.getElementById('h_time').value = getCurrentHHMM();
+      });
+
+      document.getElementById('btnAddHemoPoint').addEventListener('click', function () {
+        const timeEl = document.getElementById('h_time');
+        const time = timeEl.value || getCurrentHHMM();
+        const pas = document.getElementById('h_pas').value.trim();
+        const pad = document.getElementById('h_pad').value.trim();
+        const fc = document.getElementById('h_fc').value.trim();
+        const spo2 = document.getElementById('h_spo2').value.trim();
+        const etco2 = document.getElementById('h_etco2').value.trim();
+        const temp = document.getElementById('h_temp').value.trim();
+
+        if (!pas && !pad && !fc && !spo2 && !etco2 && !temp) {
+          showToast('Ingrese al menos un parámetro hemodinámico');
+          return;
+        }
+
+        hemoRecords.push({
+          id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          time: time,
+          pas: pas,
+          pad: pad,
+          fc: fc,
+          spo2: spo2,
+          etco2: etco2,
+          temp: temp
+        });
+
+        ['h_pas', 'h_pad', 'h_fc', 'h_spo2', 'h_etco2', 'h_temp'].forEach(function (id) {
+          document.getElementById(id).value = '';
+        });
+        timeEl.value = getCurrentHHMM();
+
+        renderHemoTableAndStats();
+        syncHemoRangesToInputs(computeHemoStats());
+        renderTemplate();
+        showToast('Toma hemodinámica registrada (' + time + ')');
+      });
+
+      document.getElementById('hemoTableBody').addEventListener('click', function (e) {
+        const delBtn = e.target.closest('.js-del-hemo');
+        if (!delBtn) return;
+        const hid = delBtn.getAttribute('data-hid');
+        hemoRecords = hemoRecords.filter(function (x) { return x.id !== hid; });
+        renderHemoTableAndStats();
+        syncHemoRangesToInputs(computeHemoStats());
+        renderTemplate();
+        showToast('Toma eliminada');
+      });
+
+      function getHemoChartPng(callback) {
+        const svgEl = document.querySelector('#hemoChartContainer svg');
+        if (!svgEl) {
+          callback(null, null);
+          return;
+        }
+        const serializer = new XMLSerializer();
+        let svgStr = serializer.serializeToString(svgEl);
+        if (svgStr.indexOf('xmlns=') === -1) {
+          svgStr = svgStr.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+        }
+        const vb = svgEl.getAttribute('viewBox').split(' ');
+        const w = parseInt(vb[2], 10) || 600;
+        const h = parseInt(vb[3], 10) || 240;
+        const scale = 2; // Alta resolución para pegar/imprimir nítido
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w * scale;
+        canvas.height = h * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const img = new Image();
+        const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        img.onload = function () {
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          const dataUrl = canvas.toDataURL('image/png');
+          canvas.toBlob(function (blob) {
+            callback(dataUrl, blob);
+          }, 'image/png');
+        };
+        img.onerror = function () {
+          URL.revokeObjectURL(url);
+          callback(null, null);
+        };
+        img.src = url;
+      }
+
+      document.getElementById('btnCopyGraphPng').addEventListener('click', function () {
+        if (hemoRecords.length === 0) {
+          showToast('Registre al menos una toma primero');
+          return;
+        }
+        getHemoChartPng(function (dataUrl, blob) {
+          if (!blob) {
+            showToast('No se pudo generar la imagen PNG');
+            return;
+          }
+          if (navigator.clipboard && window.ClipboardItem && window.isSecureContext) {
+            navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () {
+              showToast('Gráfico copiado como imagen (PNG)');
+            }).catch(function () {
+              showToast('Use "Descargar gráfico (.png)" en este navegador');
+            });
+          } else {
+            showToast('Portapapeles de imagen no soportado aquí; use Descargar .png');
+          }
+        });
+      });
+
+      document.getElementById('btnDownloadGraphPng').addEventListener('click', function () {
+        if (hemoRecords.length === 0) {
+          showToast('Registre al menos una toma primero');
+          return;
+        }
+        getHemoChartPng(function (dataUrl, blob) {
+          if (!blob) {
+            showToast('No se pudo generar la imagen PNG');
+            return;
+          }
+          const rawName = (els.nombre.value || '').trim() || 'Paciente';
+          const safeName = rawName.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9\s_-]/g, '').trim().replace(/\s+/g, '_');
+          const datePart = els.fecha.value || new Date().toISOString().slice(0, 10);
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = 'Grafico_Hemodinamico_' + safeName + '_' + datePart + '.png';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('Gráfico PNG descargado');
+        });
+      });
+
+      chkIncludeHemoTable.addEventListener('change', renderTemplate);
+      chkIncludeHemoGraph.addEventListener('change', renderTemplate);
+
+      // =========================================================================
+      // 5. WEIGHT-BASED HELPERS & LOCAL ANESTHETIC REFERENCE
+      // =========================================================================
+      function updateWeightHelpers() {
+        const peso = parseNum(els.peso.value);
+        const statusEl = document.getElementById('weightHelperStatus');
+        const actionsEl = document.getElementById('weightHelperActions');
+        const laBox = document.getElementById('laCalcHelper');
+
+        if (peso <= 0) {
+          statusEl.textContent = '(Ingrese peso en kg para calcular referencias)';
+          actionsEl.innerHTML = '';
+          laBox.innerHTML = '<div class="assistant-title">💉 Referencia de Dosis Máxima de Anestésicos Locales</div><div>Ingrese el <strong>Peso (kg)</strong> en la Sección 1 para ver límites de referencia orientativos (Bupivacaína, Ropivacaína, Lidocaína).</div>';
+          return;
+        }
+
+        const vtLow = Math.round(peso * 6);
+        const vtHigh = Math.round(peso * 8);
+        const vtMid = Math.round(peso * 7);
+        const maintRate = Math.round(peso * 4);
+
+        statusEl.textContent = '(' + peso + ' kg)';
+        actionsEl.innerHTML =
+          '<button type="button" class="chip-btn" id="applyVtSug">Vt 6–8 mL/kg: ' + vtLow + '–' + vtHigh + ' mL (usar ' + vtMid + ')</button>' +
+          '<span style="font-size:12px;color:#475569;">Ref. basal ~' + maintRate + ' mL/h (4 mL/kg/h)</span>';
+
+        const applyVtBtn = document.getElementById('applyVtSug');
+        if (applyVtBtn) {
+          applyVtBtn.addEventListener('click', function () {
+            els.v_vt.value = String(vtMid);
+            if (!els.v_modo.value.trim()) els.v_modo.value = 'VCV';
+            if (!els.v_peep.value.trim()) els.v_peep.value = '5';
+            if (!els.v_fio2.value.trim()) els.v_fio2.value = '50';
+            renderTemplate();
+            showToast('Vt sugerido (' + vtMid + ' mL) aplicado');
+          });
+        }
+
+        const bupiPlain = (peso * 2).toFixed(0);
+        const bupiEpi = (peso * 2.5).toFixed(0);
+        const ropiMax = (peso * 3).toFixed(0);
+        const lidoPlain = (peso * 4.5).toFixed(0);
+        const lidoEpi = (peso * 7).toFixed(0);
+
+        laBox.innerHTML =
+          '<div class="assistant-title">💉 Límites Orientativos de Dosis Máxima por Peso (' + peso + ' kg)</div>' +
+          '<div>• <strong>Bupivacaína:</strong> ' + bupiPlain + ' mg sin epi (2 mg/kg) / hasta ' + bupiEpi + ' mg con epi (2.5 mg/kg)</div>' +
+          '<div>• <strong>Ropivacaína:</strong> hasta ' + ropiMax + ' mg referencia (3 mg/kg)</div>' +
+          '<div>• <strong>Lidocaína:</strong> ' + lidoPlain + ' mg sin epi (4.5 mg/kg) / ' + lidoEpi + ' mg con epi (7 mg/kg)</div>' +
+          '<div class="assistant-grid" style="margin-top:4px;">' +
+            '<button type="button" class="chip-btn" data-la-ins="Bupivacaína 0.5%">+ Bupivacaína</button>' +
+            '<button type="button" class="chip-btn" data-la-ins="Ropivacaína">+ Ropivacaína</button>' +
+            '<button type="button" class="chip-btn" data-la-ins="Lidocaína 2%">+ Lidocaína</button>' +
+          '</div>';
+
+        laBox.querySelectorAll('[data-la-ins]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const drugName = btn.getAttribute('data-la-ins');
+            addMedEntry('f_al', {
+              drug: drugName,
+              dose: '',
+              route: 'Perineural',
+              time: getCurrentHHMM()
+            });
+            showToast(drugName + ' agregado en Anestésicos locales');
+          });
+        });
+
+        updateDiuresisHelper();
+      }
+
+      // =========================================================================
+      // 5B. MEDICATION ROWS RENDERING, BOOSTS & CUMULATIVE DOSE SUMMARY
+      // =========================================================================
+      function addMedEntry(catKey, initial) {
+        if (!medEntries[catKey]) medEntries[catKey] = [];
+        const item = {
+          id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          drug: (initial && initial.drug) || '',
+          dose: (initial && initial.dose) || '',
+          route: (initial && initial.route) || 'IV',
+          time: (initial && initial.time !== undefined) ? initial.time : getCurrentHHMM()
+        };
+        medEntries[catKey].push(item);
+        renderMedCategory(catKey);
+        updateMedTotalsSummary();
+        renderTemplate();
+      }
+
+      function removeMedEntry(catKey, entryId) {
+        if (!medEntries[catKey]) return;
+        medEntries[catKey] = medEntries[catKey].filter(function (x) { return x.id !== entryId; });
+        renderMedCategory(catKey);
+        updateMedTotalsSummary();
+        renderTemplate();
+      }
+
+      function formatMedCategoryLine(catKey) {
+        const list = medEntries[catKey] || [];
+        const formatted = list
+          .filter(function (m) {
+            return m.drug.trim() || m.dose.trim() || m.time.trim();
+          })
+          .map(function (m) {
+            const partsMain = [m.drug.trim(), m.dose.trim()].filter(Boolean).join(' ');
+            const meta = [];
+            if (m.route && m.route.trim()) meta.push('Vía: ' + m.route.trim());
+            if (m.time && m.time.trim()) meta.push('Hora: ' + m.time.trim());
+            if (meta.length > 0) {
+              return (partsMain ? partsMain + ' ' : '') + '(' + meta.join(' | ') + ')';
+            }
+            return partsMain;
+          });
+        return formatted.join('; ');
+      }
+
+      function updateMedTotalsSummary() {
+        const bar = document.getElementById('medTotalsBar');
+        const chipsContainer = document.getElementById('medTotalsChips');
+        const totalsMap = {};
+
+        MED_CATEGORIES.forEach(function (cat) {
+          (medEntries[cat.key] || []).forEach(function (m) {
+            const name = m.drug.trim();
+            if (!name) return;
+            const normKey = name.toLowerCase();
+            if (!totalsMap[normKey]) {
+              totalsMap[normKey] = {
+                displayName: name,
+                count: 0,
+                unitSums: {},
+                unparsedDoses: []
+              };
+            }
+            totalsMap[normKey].count += 1;
+
+            const doseStr = m.dose.trim();
+            if (doseStr) {
+              const match = doseStr.match(/^([0-9]+(?:[.,][0-9]+)?)\s*([a-zA-Zµμ/%]+)?$/);
+              if (match) {
+                const num = parseFloat(match[1].replace(',', '.'));
+                const unit = (match[2] || '').trim();
+                if (!isNaN(num)) {
+                  totalsMap[normKey].unitSums[unit] = (totalsMap[normKey].unitSums[unit] || 0) + num;
+                }
+              } else {
+                totalsMap[normKey].unparsedDoses.push(doseStr);
+              }
+            }
+          });
+        });
+
+        const keys = Object.keys(totalsMap);
+        if (keys.length === 0) {
+          bar.classList.remove('visible');
+          chipsContainer.innerHTML = '';
+          return;
+        }
+
+        bar.classList.add('visible');
+        chipsContainer.innerHTML = keys.map(function (k) {
+          const item = totalsMap[k];
+          const sumParts = [];
+          Object.keys(item.unitSums).forEach(function (u) {
+            const val = Math.round(item.unitSums[u] * 100) / 100;
+            sumParts.push(val + (u ? ' ' + u : ''));
+          });
+          item.unparsedDoses.forEach(function (raw) {
+            sumParts.push(raw);
+          });
+          const doseLabel = sumParts.length > 0 ? ': ' + sumParts.join(' + ') : '';
+          const countLabel = item.count > 1 ? ' (' + item.count + ' dosis)' : '';
+          return '<span class="med-total-pill">' + escapeHtml(item.displayName + doseLabel + countLabel) + '</span>';
+        }).join('');
+      }
+
+      function renderMedCategory(catKey) {
+        const cat = MED_CATEGORIES.find(function (c) { return c.key === catKey; });
+        if (!cat) return;
+        const listEl = document.getElementById('medList_' + catKey);
+        if (!listEl) return;
+
+        const entries = medEntries[catKey] || [];
+        if (entries.length === 0) {
+          listEl.innerHTML = '<div class="med-empty-hint">Sin fármacos registrados en esta categoría.</div>';
+          return;
+        }
+
+        listEl.innerHTML = entries.map(function (entry) {
+          return (
+            '<div class="med-entry-card" data-entry-id="' + escapeHtml(entry.id) + '">' +
+              '<div class="med-entry-top">' +
+                '<div class="field-group">' +
+                  '<label class="med-mini-label">Fármaco</label>' +
+                  '<input type="text" list="dl_' + catKey + '" data-field="drug" value="' + escapeHtml(entry.drug) + '" placeholder="Nombre del fármaco" />' +
+                '</div>' +
+                '<div class="field-group">' +
+                  '<label class="med-mini-label">Dosis</label>' +
+                  '<input type="text" data-field="dose" value="' + escapeHtml(entry.dose) + '" placeholder="Ej. 100 mg / 150 mcg" />' +
+                '</div>' +
+              '</div>' +
+              '<div class="med-entry-bottom">' +
+                '<div class="field-group">' +
+                  '<label class="med-mini-label">Vía administración</label>' +
+                  '<input type="text" list="routesList" data-field="route" value="' + escapeHtml(entry.route) + '" placeholder="IV, IM, Subarac..." />' +
+                '</div>' +
+                '<div class="field-group">' +
+                  '<label class="med-mini-label">Horario</label>' +
+                  '<div class="input-with-btn">' +
+                    '<input type="text" data-field="time" value="' + escapeHtml(entry.time) + '" placeholder="HH:MM" />' +
+                    '<button type="button" class="btn-inline js-med-now" title="Poner hora actual">Ahora</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="med-row-actions">' +
+                  '<button type="button" class="btn-med-boost js-med-boost" title="Agregar refuerzo con hora actual">+ Refuerzo</button>' +
+                  '<button type="button" class="btn-med-del js-med-del" aria-label="Eliminar fármaco" title="Eliminar fila">×</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function buildMedicationCategoriesUI() {
+        const container = document.getElementById('medCategoriesContainer');
+        container.innerHTML = MED_CATEGORIES.map(function (cat) {
+          const datalistHtml = '<datalist id="dl_' + cat.key + '">' +
+            cat.suggestions.map(function (s) {
+              return '<option value="' + escapeHtml(s) + '"></option>';
+            }).join('') +
+            '</datalist>';
+
+          const presetsHtml = cat.presets.map(function (p, idx) {
+            return '<button type="button" class="chip-btn js-med-preset" data-cat="' + cat.key + '" data-preset-idx="' + idx + '">' + escapeHtml(p.label) + '</button>';
+          }).join('');
+
+          return (
+            '<div class="med-category-box" data-cat-box="' + cat.key + '">' +
+              datalistHtml +
+              '<div class="med-cat-header">' +
+                '<span class="med-cat-title">• ' + escapeHtml(cat.label) + '</span>' +
+                '<div class="chips-bar">' + presetsHtml + '</div>' +
+              '</div>' +
+              '<div id="medList_' + cat.key + '" class="med-rows-list"></div>' +
+              '<button type="button" class="btn-add-med js-add-med-btn" data-cat="' + cat.key + '">+ Agregar fármaco (Dosis / Vía / Hora)</button>' +
+            '</div>'
+          );
+        }).join('');
+
+        container.addEventListener('click', function (e) {
+          const addBtn = e.target.closest('.js-add-med-btn');
+          if (addBtn) {
+            addMedEntry(addBtn.getAttribute('data-cat'), { route: 'IV', time: getCurrentHHMM() });
+            return;
+          }
+
+          const presetBtn = e.target.closest('.js-med-preset');
+          if (presetBtn) {
+            const catKey = presetBtn.getAttribute('data-cat');
+            const idx = parseInt(presetBtn.getAttribute('data-preset-idx'), 10);
+            const cat = MED_CATEGORIES.find(function (c) { return c.key === catKey; });
+            if (cat && cat.presets[idx]) {
+              const p = cat.presets[idx];
+              addMedEntry(catKey, { drug: p.drug, dose: p.dose, route: p.route, time: getCurrentHHMM() });
+              showToast(p.drug + ' agregado (' + getCurrentHHMM() + ')');
+            }
+            return;
+          }
+
+          const card = e.target.closest('.med-entry-card');
+          const box = e.target.closest('.med-category-box');
+          if (!card || !box) return;
+          const catKey = box.getAttribute('data-cat-box');
+          const entryId = card.getAttribute('data-entry-id');
+
+          if (e.target.closest('.js-med-del')) {
+            removeMedEntry(catKey, entryId);
+            showToast('Fármaco eliminado');
+            return;
+          }
+
+          if (e.target.closest('.js-med-now')) {
+            const entry = (medEntries[catKey] || []).find(function (x) { return x.id === entryId; });
+            if (entry) {
+              entry.time = getCurrentHHMM();
+              const timeInput = card.querySelector('input[data-field="time"]');
+              if (timeInput) timeInput.value = entry.time;
+              renderTemplate();
+              showToast('Horario actualizado: ' + entry.time);
+            }
+            return;
+          }
+
+          if (e.target.closest('.js-med-boost')) {
+            const entry = (medEntries[catKey] || []).find(function (x) { return x.id === entryId; });
+            if (entry) {
+              addMedEntry(catKey, { drug: entry.drug, dose: entry.dose, route: entry.route, time: getCurrentHHMM() });
+              showToast('Refuerzo agregado (' + getCurrentHHMM() + ')');
+            }
+          }
+        });
+
+        container.addEventListener('input', function (e) {
+          const input = e.target.closest('input[data-field]');
+          const card = e.target.closest('.med-entry-card');
+          const box = e.target.closest('.med-category-box');
+          if (!input || !card || !box) return;
+
+          const catKey = box.getAttribute('data-cat-box');
+          const entryId = card.getAttribute('data-entry-id');
+          const field = input.getAttribute('data-field');
+          const entry = (medEntries[catKey] || []).find(function (x) { return x.id === entryId; });
+          if (entry) {
+            entry[field] = input.value;
+            if (field === 'drug' || field === 'dose') {
+              updateMedTotalsSummary();
+            }
+            renderTemplate();
+          }
+        });
+
+        MED_CATEGORIES.forEach(function (cat) {
+          renderMedCategory(cat.key);
+        });
+      }
+
+      // =========================================================================
+      // 6. INCIDENT STATE VISUAL ALERT
+      // =========================================================================
+      function updateIncidentAlert() {
+        const st = els.estado_incidentes.value;
+        const box = document.getElementById('incidentAlertBox');
+        box.className = 'incident-alert-box';
+        box.textContent = '';
+
+        if (st === 'Incidente leve resuelto') {
+          box.className = 'incident-alert-box warn';
+          box.textContent = 'Incidente leve registrado: documente el evento y las medidas correctivas aplicadas.';
+        } else if (st === 'Evento adverso / complicacion') {
+          box.className = 'incident-alert-box crit';
+          box.textContent = 'Evento adverso / complicación seleccionado: asegure el detalle completo y el destino posoperatorio adecuado.';
+        }
+      }
+
+      // =========================================================================
+      // 7. TEXT REPORT GENERATOR (CONDITIONAL MODE + OPTIONAL HEMODYNAMIC TABLE)
+      // =========================================================================
+      function buildHemoTextBlock() {
+        if (!chkIncludeHemoTable.checked || hemoRecords.length === 0) return [];
+        const stats = computeHemoStats();
+        const lines = [
+          '',
+          'REGISTRO TEMPORAL HEMODINAMICO (Tabla y Min/Max)',
+          'Hora  | TA (mmHg) | TAM | FC  | SpO2 | EtCO2 | Temp',
+          '------+-----------+-----+-----+------+-------+------'
+        ];
+        hemoRecords.forEach(function (r) {
+          let tam = '--';
+          if (r.pas !== '' && r.pad !== '' && !isNaN(r.pas) && !isNaN(r.pad)) {
+            tam = String(Math.round((parseFloat(r.pas) + 2 * parseFloat(r.pad)) / 3));
+          }
+          const taStr = (r.pas !== '' || r.pad !== '') ? ((r.pas !== '' ? r.pas : '--') + '/' + (r.pad !== '' ? r.pad : '--')) : '--';
+          lines.push(
+            (r.time || '--:--').padEnd(5) + ' | ' +
+            taStr.padEnd(9) + ' | ' +
+            tam.padEnd(3) + ' | ' +
+            String(r.fc !== '' ? r.fc : '--').padEnd(3) + ' | ' +
+            String(r.spo2 !== '' ? r.spo2 + '%' : '--').padEnd(4) + ' | ' +
+            String(r.etco2 !== '' ? r.etco2 : '--').padEnd(5) + ' | ' +
+            String(r.temp !== '' ? r.temp : '--')
+          );
+        });
+        lines.push('Resumen Min-Max -> PAS: ' + (formatRangePair(stats.pas) || '--') + ' | PAD: ' + (formatRangePair(stats.pad) || '--') + ' | FC: ' + (formatRangePair(stats.fc) || '--') + ' | SpO2: ' + (formatRangePair(stats.spo2) || '--') + '% | EtCO2: ' + (formatRangePair(stats.etco2) || '--') + ' | Temp: ' + (formatRangePair(stats.temp) || '--') + ' C');
+        return lines;
+      }
+
+      function buildVersion4Text() {
+        const v = function (id) {
+          return (els[id] && els[id].value ? els[id].value : '').trim();
+        };
+
+        const mode = v('tipo_anestesia') || 'general';
+        const modeLabel = mode === 'general' ? 'Anestesia General' : (mode === 'regional' ? 'Anestesia Regional' : 'Combinada (General + Regional)');
+        const balanceVal = v('balance_hidrico');
+        const balanceFormatted = balanceVal ? (balanceVal.toLowerCase().indexOf('ml') !== -1 ? balanceVal : balanceVal + ' mL') : '';
+
+        const lines = [
+          'INFORME ANESTESICO TRANSOPERATORIO',
+          '',
+          'Fecha: ' + formatDisplayDate(v('fecha')) + ' | Quirofano: ' + v('quirofano'),
+          'Nombre y apellidos: ' + v('nombre'),
+          'Edad: ' + v('edad') + ' anos | Sexo: ' + v('sexo') + ' | Peso: ' + v('peso') + ' kg | ASA: ' + v('asa'),
+          'Diagnostico preoperatorio: ' + v('dx_preop'),
+          'Diagnostico posoperatorio: ' + v('dx_posop'),
+          'Intervencion realizada: ' + v('intervencion') + ' | Caracter: ' + v('caracter'),
+          'Cirujano(s): ' + v('cirujanos'),
+          'Anestesiologo(s): ' + v('anestesiologos_equipo'),
+          '',
+          'CRONOLOGIA Y TECNICA ANESTESICA (' + modeLabel.toUpperCase() + ')',
+          '• Inicio anestesia: ' + v('t_inicio_anes') + ' | Inicio cirugia: ' + v('t_inicio_cir') + ' | Fin cirugia: ' + v('t_fin_cir') + ' | Fin anestesia: ' + v('t_fin_anes') + ' | Duracion cirugia: ' + v('dur_cir') + ' | Duracion anestesia: ' + v('dur_anes'),
+          '• Monitorizacion: ' + v('monitorizacion'),
+          '• Tecnica anestesica aplicada: ' + v('tecnica_aplicada')
+        ];
+
+        if (mode === 'general' || mode === 'combinada') {
+          lines.push('• [GENERAL] Induccion: ' + v('induccion_sedacion') + ' | Mantenimiento: ' + v('mantenimiento'));
+          lines.push('• [GENERAL] Manejo de via aerea: Dispositivo: ' + v('va_disp') + ' | Calibre/No.: ' + v('va_calibre') + ' | Laringoscopia (Cormack): ' + v('va_cormack') + ' | Intentos: ' + v('va_intentos') + ' | Fijacion: ' + v('va_fijacion') + ' cm | Neumotaponamiento: ' + v('va_neumo') + ' | Extubacion: ' + v('va_extubacion'));
+        }
+
+        if (mode === 'regional' || mode === 'combinada') {
+          lines.push('• [REGIONAL] Bloqueo: Abordaje/Sitio: ' + v('reg_sitio') + ' | Guia (US/NE): ' + v('reg_guia') + ' | Aguja/Cateter: ' + v('reg_aguja') + ' | Farmaco/Vol/Conc: ' + v('reg_farmaco') + ' | Latencia/Bloqueo: ' + v('reg_latencia') + ' | Sedacion/O2: ' + v('reg_sedacion'));
+        }
+
+        lines.push(
+          '• Posicion quirurgica y proteccion: ' + v('posicion'),
+          '• Accesos vasculares y sondas: ' + v('accesos_sondas'),
+          '',
+          'FARMACOS ADMINISTRADOS (DOSIS, VIA Y HORARIO)',
+          '• Premedicacion / Coadyuvantes: ' + formatMedCategoryLine('f_premed'),
+          '• Inductores / Hipnoticos: ' + formatMedCategoryLine('f_inductores'),
+          '• Analgesicos / Opioides / AINES: ' + formatMedCategoryLine('f_analgesicos'),
+          '• Bloqueadores neuromusculares: ' + formatMedCategoryLine('f_bnm'),
+          '• Anestesicos locales: ' + formatMedCategoryLine('f_al'),
+          '• Vasoactivos / Hemostaticos: ' + formatMedCategoryLine('f_vaso_hemo'),
+          '• Antiemeticos / Profilaxis / Otros: ' + formatMedCategoryLine('f_antiem_otros'),
+          '• Reversion: ' + formatMedCategoryLine('f_reversion'),
+          '',
+          'EVOLUCION HEMODINAMICA, VENTILATORIA Y BALANCE HIDRICO',
+          '• Rango de signos vitales: TA: ' + v('sv_ta') + ' mmHg | FC: ' + v('sv_fc') + ' lpm | SpO2: ' + v('sv_spo2') + ' % | EtCO2: ' + v('sv_etco2') + ' mmHg | Temp: ' + v('sv_temp') + ' C'
+        );
+
+        const hemoBlock = buildHemoTextBlock();
+        hemoBlock.forEach(function (l) { lines.push(l); });
+
+        lines.push(
+          '• Parametros ventilatorios: Modo: ' + v('v_modo') + ' | Vt: ' + v('v_vt') + ' mL | FR: ' + v('v_fr') + ' rpm | PEEP: ' + v('v_peep') + ' cmH2O | FiO2: ' + v('v_fio2') + ' % | Presion pico/meseta: ' + v('v_presiones') + ' cmH2O',
+          '• Gasometria / Laboratorios intraoperatorios: ' + v('gasometria'),
+          '• Ingresos: Cristaloides: ' + v('ing_crist') + ' mL | Coloides: ' + v('ing_col') + ' mL | Hemoderivados: ' + v('ing_hemo') + ' mL | Medicacion/Otros: ' + v('ing_med') + ' mL | Total ingresos: ' + v('ing_total') + ' mL',
+          '• Egresos: Sangrado estimado: ' + v('egr_sangre') + ' mL | Diuresis: ' + v('egr_diuresis') + ' mL | Otros (drenajes/asp.): ' + v('egr_otros') + ' mL | Total egresos: ' + v('egr_total') + ' mL',
+          '• Balance hidrico aproximado: ' + balanceFormatted,
+          '• Estado de incidentes: ' + v('estado_incidentes') + ' | Incidentes / Complicaciones transoperatorias: ' + v('incidentes_detalle'),
+          '',
+          'EMERSION, DESTINO E INDICACIONES INMEDIATAS',
+          '• Estado al egreso de quirofano: ' + v('estado_egreso'),
+          '• Destino posoperatorio: ' + v('destino_posop'),
+          '• Indicaciones posoperatorias inmediatas: ' + v('indicaciones_inmediatas'),
+          '',
+          'Anestesiologo actuante: Dr./Dra. ' + v('anestesiologo_actuante') + ' | Registro: ' + v('registro_med')
+        );
+
+        return lines.join('\n');
+      }
+
+      function renderTemplate() {
+        outputText.value = buildVersion4Text();
+      }
+
+      // =========================================================================
+      // 8. COPY TO CLIPBOARD & EXPORT .TXT
+      // =========================================================================
+      function copyText() {
+        const text = buildVersion4Text();
+        outputText.value = text;
+
+        function fallback() {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '0';
+          ta.style.left = '0';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          let ok = false;
+          try {
+            ok = document.execCommand('copy');
+          } catch (e) {
+            ok = false;
+          }
+          document.body.removeChild(ta);
+          showToast(ok ? 'Informe copiado al portapapeles' : 'Abra Vista Previa y copie manualmente');
+        }
+
+        // If user wants the PNG graph embedded alongside text (works when pasting into Word/Docs/Email)
+        if (chkIncludeHemoGraph.checked && hemoRecords.length > 0 && navigator.clipboard && window.ClipboardItem && window.isSecureContext) {
+          getHemoChartPng(function (dataUrl) {
+            if (!dataUrl) {
+              navigator.clipboard.writeText(text).then(function () {
+                showToast('Informe copiado (texto)');
+              }).catch(fallback);
+              return;
+            }
+            const htmlPayload =
+              '<div style="font-family:monospace;white-space:pre-wrap;font-size:13px;color:#0f172a;">' +
+              escapeHtml(text) +
+              '</div>' +
+              '<div style="margin-top:12px;">' +
+              '<div style="font-family:sans-serif;font-weight:bold;font-size:13px;margin-bottom:4px;">Tendencia Grafica Hemodinamica</div>' +
+              '<img src="' + dataUrl + '" alt="Grafico Hemodinamico" style="max-width:100%;height:auto;border:1px solid #cbd5e1;" />' +
+              '</div>';
+
+            const item = new ClipboardItem({
+              'text/plain': new Blob([text], { type: 'text/plain' }),
+              'text/html': new Blob([htmlPayload], { type: 'text/html' })
+            });
+
+            navigator.clipboard.write([item]).then(function () {
+              showToast('Informe + gráfico PNG copiados (pegar en Word/Docs/Correo)');
+            }).catch(function () {
+              navigator.clipboard.writeText(text).then(function () {
+                showToast('Informe copiado en texto (el navegador bloqueó imagen)');
+              }).catch(fallback);
+            });
+          });
+          return;
+        }
+
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('Informe copiado al portapapeles');
+          }).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      function downloadTxt() {
+        const text = buildVersion4Text();
+        const rawName = (els.nombre.value || '').trim() || 'Paciente';
+        const safeName = rawName
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-zA-Z0-9\s_-]/g, '')
+          .trim()
+          .replace(/\s+/g, '_');
+
+        const datePart = els.fecha.value || new Date().toISOString().slice(0, 10);
+        const filename = 'Transoperatorio_' + safeName + '_' + datePart + '.txt';
+
+        const blob = new Blob(['\uFEFF' + text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+
+        showToast('Descargado: ' + filename);
+      }
+
+      // =========================================================================
+      // 9. LOCALSTORAGE HISTORY & JSON BACKUP / IMPORT
+      // =========================================================================
+      function saveDoctorDefault() {
+        try {
+          localStorage.setItem(STORAGE_DOCTOR, JSON.stringify({
+            anestesiologo_actuante: els.anestesiologo_actuante.value,
+            registro_med: els.registro_med.value
+          }));
+        } catch (e) {}
+      }
+
+      function loadDoctorDefault() {
+        try {
+          const raw = localStorage.getItem(STORAGE_DOCTOR);
+          if (!raw) return;
+          const d = JSON.parse(raw);
+          if (d.anestesiologo_actuante) els.anestesiologo_actuante.value = d.anestesiologo_actuante;
+          if (d.registro_med) els.registro_med.value = d.registro_med;
+        } catch (e) {}
+      }
+
+      function readHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_HISTORY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function writeHistory(list) {
+        try {
+          localStorage.setItem(STORAGE_HISTORY, JSON.stringify(list));
+        } catch (e) {
+          alert('NO se guardó: almacenamiento lleno. Exporte el respaldo JSON.');
+        }
+        renderHistory();
+      }
+
+      function serializeCase() {
+        const snap = {};
+        allIds.forEach(function (id) {
+          if (els[id]) snap[id] = els[id].value;
+        });
+        snap.medEntries = JSON.parse(JSON.stringify(medEntries));
+        snap.hemoRecords = JSON.parse(JSON.stringify(hemoRecords));
+        snap.includeHemoTable = chkIncludeHemoTable.checked;
+        snap.includeHemoGraph = chkIncludeHemoGraph.checked;
+        return snap;
+      }
+
+      function saveCaseToHistory() {
+        const snap = serializeCase();
+        const now = new Date();
+        const stamp = now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        const list = readHistory();
+        if (activeCaseId) {
+          const existingIdx = list.findIndex(function (x) { return String(x.id) === String(activeCaseId); });
+          if (existingIdx !== -1) {
+            list[existingIdx] = {
+              id: list[existingIdx].id,
+              savedAt: stamp + ' (actualizado)',
+              data: snap
+            };
+            writeHistory(list);
+            showToast('Registro actualizado en el historial');
+            return;
+          }
+        }
+
+        const newId = Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        list.unshift({
+          id: newId,
+          savedAt: stamp,
+          data: snap
+        });
+        activeCaseId = newId;
+        
+        writeHistory(list);
+        showToast('Nuevo caso guardado en historial local');
+      }
+
+      function applyCaseSnapshot(data) {
+        allIds.forEach(function (id) {
+          if (els[id]) els[id].value = data[id] || '';
+        });
+
+        setAnesthesiaMode(data.tipo_anestesia || 'general');
+
+        initEmptyMedState();
+        if (data.medEntries && typeof data.medEntries === 'object') {
+          MED_CATEGORIES.forEach(function (cat) {
+            if (Array.isArray(data.medEntries[cat.key])) {
+              medEntries[cat.key] = data.medEntries[cat.key].map(function (m) {
+                return {
+                  id: m.id || ('m_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+                  drug: m.drug || '',
+                  dose: m.dose || '',
+                  route: m.route || '',
+                  time: m.time || ''
+                };
+              });
+            }
+          });
+        } else {
+          MED_CATEGORIES.forEach(function (cat) {
+            if (data[cat.key] && String(data[cat.key]).trim()) {
+              medEntries[cat.key] = [{
+                id: 'm_leg_' + cat.key,
+                drug: String(data[cat.key]).trim(),
+                dose: '',
+                route: '',
+                time: ''
+              }];
+            }
+          });
+        }
+
+        hemoRecords = Array.isArray(data.hemoRecords) ? data.hemoRecords : [];
+        chkIncludeHemoTable.checked = data.includeHemoTable !== false;
+        chkIncludeHemoGraph.checked = data.includeHemoGraph !== false;
+
+        MED_CATEGORIES.forEach(function (cat) {
+          renderMedCategory(cat.key);
+        });
+        updateMedTotalsSummary();
+        renderHemoTableAndStats();
+
+        manualOverrides.dur_cir = false;
+        manualOverrides.dur_anes = false;
+        manualOverrides.ing_total = false;
+        manualOverrides.egr_total = false;
+        manualOverrides.balance_hidrico = false;
+
+        updateWeightHelpers();
+        recalculateDurations();
+        recalculateFluidBalance();
+        updateIncidentAlert();
+        renderTemplate();
+      }
+
+      function renderHistory() {
+        const query = (document.getElementById('historySearch').value || '').trim().toLowerCase();
+        const list = readHistory();
+        const container = document.getElementById('historyList');
+
+        document.getElementById('mobileHistoryBadge').textContent = list.length;
+        document.getElementById('desktopHistoryBadge').textContent = list.length;
+
+        const filtered = query
+          ? list.filter(function (entry) {
+              const d = entry.data || {};
+              const hay = [
+                d.nombre, d.intervencion, d.dx_preop, d.dx_posop,
+                d.quirofano, d.estado_incidentes, formatDisplayDate(d.fecha)
+              ].join(' ').toLowerCase();
+              return hay.indexOf(query) !== -1;
+            })
+          : list;
+
+        if (filtered.length === 0) {
+          container.innerHTML = '<div class="history-empty">' +
+            (list.length === 0
+              ? 'No hay casos guardados todavía.<br>Use <strong>Guardar Historial</strong> para conservar registros sin conexión.'
+              : 'Ningún caso coincide con la búsqueda.') +
+            '</div>';
+          return;
+        }
+
+        container.innerHTML = filtered.map(function (entry) {
+          const d = entry.data || {};
+          const name = escapeHtml(d.nombre || 'Paciente sin nombre');
+          const fechaStr = escapeHtml(formatDisplayDate(d.fecha) || 'Sin fecha');
+          const intervStr = escapeHtml(d.intervencion || 'Sin intervención');
+          const incStr = d.estado_incidentes || 'Sin especificar';
+
+          let pillClass = 'status-pill';
+          if (incStr === 'Sin incidentes') {
+            pillClass = 'status-pill ok';
+          } else if (incStr === 'Incidente leve resuelto' || incStr === 'Evento adverso / complicacion') {
+            pillClass = 'status-pill alert';
+          }
+
+          return (
+            '<div class="history-item">' +
+              '<div class="history-item-top">' +
+                '<div>' +
+                  '<div class="history-name">' + name + '</div>' +
+                  '<div class="history-meta">' + fechaStr + ' • ' + intervStr + '</div>' +
+                '</div>' +
+                '<span class="' + pillClass + '">' + escapeHtml(incStr) + '</span>' +
+              '</div>' +
+              '<div class="history-item-actions">' +
+                '<span class="history-date-saved">Guardado: ' + escapeHtml(entry.savedAt) + '</span>' +
+                '<div class="history-btns">' +
+                  '<button type="button" class="btn-sm load" data-action="load" data-id="' + escapeHtml(entry.id) + '">Cargar</button>' +
+                  '<button type="button" class="btn-sm del" data-action="del" data-id="' + escapeHtml(entry.id) + '">Borrar</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function exportJsonBackup() {
+        const list = readHistory();
+        const payload = {
+          app: 'Informe Anestesico Transoperatorio v7',
+          exportedAt: new Date().toISOString(),
+          cases: list
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Respaldo_Transoperatorio_' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+        showToast('Respaldo JSON exportado (' + list.length + ' casos)');
+      }
+
+      function importJsonBackup(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.cases) ? parsed.cases : null);
+            if (!incoming) {
+              showToast('Archivo JSON no válido');
+              return;
+            }
+            const current = readHistory();
+            const existingIds = new Set(current.map(function (c) { return c.id; }));
+            let added = 0;
+            incoming.forEach(function (item) {
+              if (item && item.data) {
+                const newId = item.id && !existingIds.has(item.id)
+                  ? item.id
+                  : (Date.now() + '_' + Math.random().toString(36).slice(2, 7));
+                current.push({
+                  id: newId,
+                  savedAt: item.savedAt || new Date().toLocaleDateString(),
+                  data: item.data
+                });
+                existingIds.add(newId);
+                added++;
+              }
+            });
+            writeHistory(current);
+            showToast('Importados ' + added + ' casos al historial');
+          } catch (err) {
+            showToast('Error al leer el archivo JSON');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // =========================================================================
+      // 10. NAVIGATION & EVENT LISTENERS
+      // =========================================================================
+      function switchMobileTab(tabId) {
+        document.querySelectorAll('.tab-btn').forEach(function (b) {
+          const active = b.getAttribute('data-tab') === tabId;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        document.querySelectorAll('.panel-view').forEach(function (p) {
+          p.classList.toggle('active-mobile', p.id === tabId);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          switchMobileTab(b.getAttribute('data-tab'));
+        });
+      });
+
+      const panelHistory = document.getElementById('panelHistory');
+      document.getElementById('btnDesktopHistory').addEventListener('click', function () {
+        renderHistory();
+        panelHistory.classList.add('desktop-open');
+      });
+      document.getElementById('btnCloseDesktopHistory').addEventListener('click', function () {
+        panelHistory.classList.remove('desktop-open');
+      });
+      panelHistory.addEventListener('click', function (e) {
+        if (e.target === panelHistory) panelHistory.classList.remove('desktop-open');
+      });
+
+      document.getElementById('historySearch').addEventListener('input', renderHistory);
+      document.getElementById('btnExportJson').addEventListener('click', exportJsonBackup);
+
+      const jsonInput = document.getElementById('importJsonInput');
+      document.getElementById('btnImportJsonTrigger').addEventListener('click', function () {
+        jsonInput.value = '';
+        jsonInput.click();
+      });
+      jsonInput.addEventListener('change', function (e) {
+        if (e.target.files && e.target.files[0]) {
+          importJsonBackup(e.target.files[0]);
+        }
+      });
+
+      document.getElementById('historyList').addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-id');
+        const action = btn.getAttribute('data-action');
+        const list = readHistory();
+        const idx = list.findIndex(function (x) { return String(x.id) === String(id); });
+        if (idx === -1) return;
+
+        if (action === 'load') {
+          activeCaseId = list[idx].id;
+          applyCaseSnapshot(list[idx].data);
+          panelHistory.classList.remove('desktop-open');
+          switchMobileTab('panelForm');
+          showToast('Caso cargado (se sobrescribirá al guardar)');
+        } else if (action === 'del') {
+          if (String(activeCaseId) === String(list[idx].id)) {
+            activeCaseId = null;
+          }
+          list.splice(idx, 1);
+          writeHistory(list);
+          showToast('Caso eliminado');
+        }
+      });
+
+      form.addEventListener('input', function (e) {
+        const id = e.target.id;
+
+        if (id === 'peso') {
+          updateWeightHelpers();
+        } else if (id === 't_inicio_anes' || id === 't_inicio_cir' || id === 't_fin_cir' || id === 't_fin_anes') {
+          if (id === 't_inicio_cir' || id === 't_fin_cir') manualOverrides.dur_cir = false;
+          if (id === 't_inicio_anes' || id === 't_fin_anes') manualOverrides.dur_anes = false;
+          recalculateDurations();
+        } else if (id === 'dur_cir' || id === 'dur_anes') {
+          manualOverrides[id] = els[id].value.trim() !== '';
+          updateOverrideBadge(id, id === 'dur_cir' ? 'tagDurCir' : 'tagDurAnes');
+        } else if (['ing_crist', 'ing_col', 'ing_hemo', 'ing_med', 'egr_sangre', 'egr_diuresis', 'egr_otros'].indexOf(id) !== -1) {
+          if (id.indexOf('ing_') === 0) manualOverrides.ing_total = false;
+          if (id.indexOf('egr_') === 0) manualOverrides.egr_total = false;
+          manualOverrides.balance_hidrico = false;
+          recalculateFluidBalance();
+        } else if (id === 'ing_total' || id === 'egr_total' || id === 'balance_hidrico') {
+          manualOverrides[id] = els[id].value.trim() !== '';
+          if (id === 'ing_total' || id === 'egr_total') {
+            manualOverrides.balance_hidrico = false;
+            recalculateFluidBalance();
+          } else {
+            updateOverrideBadge('balance_hidrico', 'tagBalance');
+          }
+        } else if (id === 'anestesiologo_actuante' || id === 'registro_med') {
+          saveDoctorDefault();
+        }
+
+        renderTemplate();
+      });
+
+      form.addEventListener('change', function (e) {
+        if (e.target.id === 'estado_incidentes') {
+          updateIncidentAlert();
+        }
+        renderTemplate();
+      });
+
+      document.getElementById('btnHoy').addEventListener('click', function () {
+        setTodayDate();
+        renderTemplate();
+        showToast('Fecha de hoy establecida');
+      });
+
+      document.querySelectorAll('.js-now-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const targetId = btn.getAttribute('data-target');
+          if (!els[targetId]) return;
+          els[targetId].value = getCurrentHHMM();
+          if (targetId === 't_inicio_cir' || targetId === 't_fin_cir') manualOverrides.dur_cir = false;
+          if (targetId === 't_inicio_anes' || targetId === 't_fin_anes') manualOverrides.dur_anes = false;
+          recalculateDurations();
+          renderTemplate();
+          showToast('Hora actual registrada');
+        });
+      });
+
+      document.getElementById('btnExtTime').addEventListener('click', function () {
+        const nowStr = getCurrentHHMM();
+        const cur = els.va_extubacion.value.trim();
+        els.va_extubacion.value = cur ? (cur + ' (' + nowStr + ')') : ('A las ' + nowStr);
+        renderTemplate();
+        showToast('Hora de extubación añadida');
+      });
+
+      document.getElementById('chipExtNow').addEventListener('click', function () {
+        const nowStr = getCurrentHHMM();
+        els.va_extubacion.value = 'Extubado a las ' + nowStr + ' sin incidencias';
+        renderTemplate();
+        showToast('Extubación rápida registrada');
+      });
+
+      document.getElementById('chipFinRapido').addEventListener('click', function () {
+        const nowStr = getCurrentHHMM();
+        if (!els.t_fin_cir.value) els.t_fin_cir.value = nowStr;
+        if (!els.t_fin_anes.value) els.t_fin_anes.value = nowStr;
+        manualOverrides.dur_cir = false;
+        manualOverrides.dur_anes = false;
+        recalculateDurations();
+
+        if (!els.estado_egreso.value.trim()) {
+          els.estado_egreso.value = els.tipo_anestesia.value === 'regional'
+            ? 'Despierto, orientado, estable hemodinámicamente, ventilando espontáneamente'
+            : 'Extubado en quirófano, despierto, ventilando espontáneamente sin apoyo';
+        }
+        if (!els.destino_posop.value) els.destino_posop.value = 'URPA / Recuperacion';
+
+        renderTemplate();
+        showToast('Fin de cirugía/anestesia y egreso rápido completados');
+      });
+
+      document.getElementById('btnCopyDx').addEventListener('click', function () {
+        els.dx_posop.value = els.dx_preop.value;
+        renderTemplate();
+        showToast('Diagnóstico preoperatorio copiado');
+      });
+
+      document.getElementById('chipMonStd').addEventListener('click', function () {
+        els.monitorizacion.value = 'ECG continuo, PANI, SpO2, EtCO2, Temperatura';
+        renderTemplate();
+        showToast('Monitorización estándar aplicada');
+      });
+
+      document.getElementById('chipSubaracnoideo').addEventListener('click', function () {
+        if (!els.reg_sitio.value.trim()) els.reg_sitio.value = 'Espacio subaracnoideo L3-L4';
+        if (!els.reg_guia.value.trim()) els.reg_guia.value = 'Referencias anatómicas';
+        if (!els.reg_aguja.value.trim()) els.reg_aguja.value = 'Aguja espinal punta de lápiz 25G/27G';
+        if (!els.reg_latencia.value.trim()) els.reg_latencia.value = 'Bloqueo sensitivo y motor adecuado';
+        renderTemplate();
+        showToast('Plantilla subaracnoidea insertada');
+      });
+
+      document.getElementById('chipEcoBloqueo').addEventListener('click', function () {
+        if (!els.reg_guia.value.trim()) els.reg_guia.value = 'Ultrasonido (US) en tiempo real';
+        if (!els.reg_latencia.value.trim()) els.reg_latencia.value = 'Bloqueo sensitivo/motor comprobado';
+        renderTemplate();
+        showToast('Guía por ultrasonido insertada');
+      });
+
+      document.getElementById('chipAntiemetico').addEventListener('click', function () {
+        const nowStr = getCurrentHHMM();
+        addMedEntry('f_antiem_otros', { drug: 'Ondansetrón', dose: '4 mg', route: 'IV', time: nowStr });
+        addMedEntry('f_premed', { drug: 'Dexametasona', dose: '8 mg', route: 'IV', time: nowStr });
+        showToast('Profilaxis NVPO agregada con horario ' + nowStr);
+      });
+
+      document.getElementById('chipVentEstable').addEventListener('click', function () {
+        if (!els.v_modo.value.trim()) els.v_modo.value = 'VCV';
+        if (!els.v_fr.value.trim()) els.v_fr.value = '12';
+        if (!els.v_peep.value.trim()) els.v_peep.value = '5';
+        if (!els.v_fio2.value.trim()) els.v_fio2.value = '50';
+        renderTemplate();
+        showToast('Parámetros ventilatorios base aplicados');
+      });
+
+      document.getElementById('chipSinIncidentes').addEventListener('click', function () {
+        els.estado_incidentes.value = 'Sin incidentes';
+        els.incidentes_detalle.value = 'Sin incidentes transoperatorios';
+        updateIncidentAlert();
+        renderTemplate();
+        showToast('Marcado: Sin incidentes transoperatorios');
+      });
+
+      document.getElementById('chipEmersionStd').addEventListener('click', function () {
+        if (!els.estado_egreso.value.trim()) {
+          els.estado_egreso.value = els.tipo_anestesia.value === 'regional'
+            ? 'Despierto, orientado, estable hemodinámicamente, ventilando espontáneamente'
+            : 'Extubado en quirófano, despierto, ventilando espontáneamente sin apoyo';
+        }
+        if (!els.destino_posop.value) els.destino_posop.value = 'URPA / Recuperacion';
+        if (!els.indicaciones_inmediatas.value.trim()) {
+          els.indicaciones_inmediatas.value = 'O2 suplementario según SpO2, monitorización continua, analgesia y antiemesis según indicación, avisar eventualidades.';
+        }
+        renderTemplate();
+        showToast('Emersión estándar completada');
+      });
+
+      document.querySelectorAll('.js-copy-btn').forEach(function (b) {
+        b.addEventListener('click', copyText);
+      });
+      document.querySelectorAll('.js-download-btn').forEach(function (b) {
+        b.addEventListener('click', downloadTxt);
+      });
+      document.querySelectorAll('.js-save-btn').forEach(function (b) {
+        b.addEventListener('click', saveCaseToHistory);
+      });
+
+      const newCaseModal = document.getElementById('newCaseModal');
+      document.getElementById('btnNewCase').addEventListener('click', function () {
+        newCaseModal.classList.add('open');
+      });
+      document.getElementById('btnCancelNewCase').addEventListener('click', function () {
+        newCaseModal.classList.remove('open');
+      });
+      newCaseModal.addEventListener('click', function (e) {
+        if (e.target === newCaseModal) newCaseModal.classList.remove('open');
+      });
+
+      document.getElementById('btnConfirmNewCase').addEventListener('click', function () {
+        const keepDoc = document.getElementById('chkKeepAnesth').checked;
+        const savedDoc = els.anestesiologo_actuante.value;
+        const savedReg = els.registro_med.value;
+
+        form.reset();
+        initEmptyMedState();
+        hemoRecords = [];
+        activeCaseId = null;
+        MED_CATEGORIES.forEach(function (cat) {
+          renderMedCategory(cat.key);
+        });
+        updateMedTotalsSummary();
+        renderHemoTableAndStats();
+
+        Object.keys(manualOverrides).forEach(function (k) {
+          manualOverrides[k] = false;
+        });
+        lastComputedDurCirMinutes = null;
+        setTodayDate();
+        setAnesthesiaMode('general');
+        document.getElementById('h_time').value = getCurrentHHMM();
+
+        if (keepDoc) {
+          els.anestesiologo_actuante.value = savedDoc;
+          els.registro_med.value = savedReg;
+        } else {
+          saveDoctorDefault();
+        }
+
+        updateWeightHelpers();
+        recalculateDurations();
+        recalculateFluidBalance();
+        updateIncidentAlert();
+        renderTemplate();
+        newCaseModal.classList.remove('open');
+        switchMobileTab('panelForm');
+        showToast('Nuevo caso listo');
+      });
+
+
+      // Quick section navigation buttons
+      document.querySelectorAll('.sec-nav-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const targetId = btn.getAttribute('data-sec');
+          const target = document.getElementById(targetId);
+          if (!target) return;
+          document.querySelectorAll('.sec-nav-btn').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      // =========================================================================
+      // 11. INITIALIZATION
+      // =========================================================================
+      buildMedicationCategoriesUI();
+      setTodayDate();
+      document.getElementById('h_time').value = getCurrentHHMM();
+      loadDoctorDefault();
+      setAnesthesiaMode('general');
+      updateWeightHelpers();
+      recalculateDurations();
+      recalculateFluidBalance();
+      renderHemoTableAndStats();
+      updateIncidentAlert();
+      renderHistory();
+      renderTemplate();
+window.pep={get:function(){return Object.assign(serializeCase(),{_id:activeCaseId})},
+set:function(d){if(d){activeCaseId=d._id||null;applyCaseSnapshot(d)}else{form.reset();activeCaseId=null;const s=serializeCase();s.medEntries={};s.hemoRecords=[];s.tipo_anestesia='general';applyCaseSnapshot(s);setTodayDate();loadDoctorDefault();renderTemplate()}},report:buildVersion4Text};
+    })();
+  </script>
+</body>
+</html>
